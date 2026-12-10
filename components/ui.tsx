@@ -49,7 +49,7 @@ export function Breadcrumb({
   );
 }
 export function DemoNote({
-  children = "Mode demo · Tidak ada transaksi sungguhan.",
+  children = "Tahap uji coba · Pembayaran dan pengiriman belum aktif.",
 }: {
   children?: React.ReactNode;
 }) {

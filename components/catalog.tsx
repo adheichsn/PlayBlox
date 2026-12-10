@@ -13,8 +13,6 @@ import {
   ChevronRight,
   Package,
   Filter,
-  Coins,
-  Gem,
 } from "lucide-react";
 import {
   games,
@@ -25,6 +23,7 @@ import {
   type Product,
 } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
+import { MotionGrid, MotionTabs, notify } from "./motion/system";
 import { Art, Empty, SectionHeading } from "./ui";
 export function FeaturedGames() {
   const [ref, api] = useEmblaCarousel({
@@ -58,9 +57,9 @@ export function FeaturedGames() {
       <div className="featured-top">
         <div>
           <span className="eyebrow light featured-label">
-            <Gamepad2 size={14} /> PLAYBLOX COLLECTION
+            <Gamepad2 size={14} /> KOLEKSI PLAYBLOX
           </span>
-          <h1>Game pilihan untukmu</h1>
+          <h1>Game Pilihan</h1>
           <p>Jelajahi gamepass dari game Roblox favoritmu.</p>
         </div>
         <div className="featured-controls">
@@ -120,7 +119,11 @@ export function GameCard({
 }) {
   const count = products.filter((p) => p.game === game.slug).length;
   return (
-    <Link href={"/games/" + game.slug} className="game-card">
+    <Link
+      href={"/games/" + game.slug}
+      className="game-card"
+      data-motion-key={game.slug}
+    >
       <div className="game-visual">
         <Art src={game.art} className="game-art" priority={priority} />
         <span className="game-type">{game.tag}</span>
@@ -130,7 +133,7 @@ export function GameCard({
           <h3>{game.name}</h3>
           <ChevronRight size={17} className="shrink-0 muted" />
         </div>
-        <p>{count} produk tersedia di katalog</p>
+        <p>{count} produk dalam katalog</p>
         <span className="game-cta">
           Jelajahi katalog <ArrowRight size={14} />
         </span>
@@ -148,7 +151,7 @@ export function ProductCard({ product: p }: { product: Product }) {
     return () => clearTimeout(id);
   }, [feedback]);
   return (
-    <article className="product-card">
+    <article className="product-card" data-motion-key={p.id}>
       <div className="product-top">
         <Link href={"/products/" + p.id} tabIndex={-1} aria-label={p.name}>
           <Art src={p.art} className="product-art" />
@@ -182,6 +185,7 @@ export function ProductCard({ product: p }: { product: Product }) {
                 art: p.art,
               });
               setFeedback((v) => v + 1);
+              notify("Keranjang diperbarui", `${p.name} ada di keranjangmu.`);
             }}
           >
             {added ? <Check size={17} /> : <ShoppingCart size={17} />}
@@ -203,11 +207,11 @@ export function HomeProducts() {
   return (
     <section className="section">
       <SectionHeading
-        title="Produk pilihan gamers"
+        title="Gamepass & Item Pilihan"
         subtitle="Cari gamepass dan item dari game favoritmu."
         href={"/games/" + game}
       />
-      <div className="chips" aria-label="Filter game">
+      <MotionTabs label="Filter game">
         {games.map((g) => (
           <button
             key={g.slug}
@@ -219,12 +223,12 @@ export function HomeProducts() {
             {g.name}
           </button>
         ))}
-      </div>
-      <div className="product-grid">
+      </MotionTabs>
+      <MotionGrid className="product-grid">
         {list.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}
-      </div>
+      </MotionGrid>
     </section>
   );
 }
@@ -259,11 +263,11 @@ export function GameDirectory({
         <span className="muted text-sm">{list.length} game</span>
       </div>
       {list.length ? (
-        <div className="directory-grid">
+        <MotionGrid className="directory-grid">
           {list.map((g) => (
             <GameCard key={g.slug} game={g} />
           ))}
-        </div>
+        </MotionGrid>
       ) : (
         <Empty
           title="Game tidak ditemukan"
@@ -277,11 +281,11 @@ export function GameDirectory({
             subtitle={`${matches.length} produk ditemukan`}
           />
           {matches.length ? (
-            <div className="product-grid">
+            <MotionGrid className="product-grid">
               {matches.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
-            </div>
+            </MotionGrid>
           ) : (
             <Empty
               title="Produk tidak ditemukan"
@@ -325,7 +329,7 @@ export function GameProducts({ game }: { game: string }) {
           onChange={(e) => setQ(e.target.value)}
         />
       </label>
-      <div className="chips mt-4">
+      <MotionTabs className="chips mt-4" label="Kategori produk">
         {cats.map((c) => (
           <button
             key={c}
@@ -341,7 +345,7 @@ export function GameProducts({ game }: { game: string }) {
             </span>
           </button>
         ))}
-      </div>
+      </MotionTabs>
       <div className="sort-row">
         <span className="muted text-sm" role="status">
           {list.length} produk
@@ -358,11 +362,11 @@ export function GameProducts({ game }: { game: string }) {
         </label>
       </div>
       {list.length ? (
-        <div className="product-grid">
+        <MotionGrid className="product-grid">
           {list.map((p) => (
             <ProductCard product={p} key={p.id} />
           ))}
-        </div>
+        </MotionGrid>
       ) : (
         <Empty
           title="Produk tidak ditemukan"

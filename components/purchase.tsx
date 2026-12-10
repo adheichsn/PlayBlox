@@ -11,7 +11,6 @@ import {
   ArrowRight,
   Check,
   Info,
-  ShieldCheck,
 } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import {
@@ -21,6 +20,7 @@ import {
   gameBySlug,
   type Product,
 } from "@/lib/catalog";
+import { AnimatedPrice, notify } from "./motion/system";
 import { Art, DemoNote, FAQ, SectionHeading } from "./ui";
 export function ProductPurchase({ product: p }: { product: Product }) {
   const router = useRouter();
@@ -44,13 +44,16 @@ export function ProductPurchase({ product: p }: { product: Product }) {
       qty,
     );
     if (checkout) router.push("/cart");
-    else setDone(true);
+    else {
+      setDone(true);
+      notify("Keranjang diperbarui", `${p.name} ada di keranjangmu.`);
+    }
   }
   return (
     <div className="panel purchase-panel">
       <h2>Detail pembelian</h2>
       <label className="field-label" htmlFor="recipient">
-        Username Roblox (demo)
+        Username Roblox
       </label>
       <input
         className="field"
@@ -85,7 +88,9 @@ export function ProductPurchase({ product: p }: { product: Product }) {
       />
       <div className="summary-total">
         <span>Total</span>
-        <strong>{money(qty * p.price)}</strong>
+        <strong>
+          <AnimatedPrice value={qty * p.price} />
+        </strong>
       </div>
       <button
         className="btn primary w-full"
@@ -117,10 +122,10 @@ const methods = [
   {
     id: "username",
     name: "Via Username",
-    desc: "Preview tanpa password",
+    desc: "Isi username penerima",
     I: UserRound,
   },
-  { id: "hemat", name: "Paket Hemat", desc: "Preview metode", I: Hourglass },
+  { id: "hemat", name: "Paket Hemat", desc: "Pilih paket hemat", I: Hourglass },
   { id: "voucher", name: "Gift Card", desc: "Voucher digital", I: Gift },
 ];
 export function RobuxPurchase({ initialMethod }: { initialMethod: string }) {
@@ -174,14 +179,14 @@ export function RobuxPurchase({ initialMethod }: { initialMethod: string }) {
               ))}
             </div>
             <p className="muted text-xs mt-3">
-              Metode username dan hemat masih simulasi; kelayakan kebijakan
-              belum diverifikasi.
+              Metode ini belum aktif. Pengiriman akan tersedia setelah
+              verifikasi kebijakan.
             </p>
           </div>
           <div className="panel">
             <div className="section-heading">
               <h2>Pilihan Robux</h2>
-              <span className="category-tag">Harga demo</span>
+              <span className="category-tag">Harga ilustrasi</span>
             </div>
             <label className="field-label" htmlFor="amount">
               Nominal custom (100–5.000)
@@ -230,7 +235,7 @@ export function RobuxPurchase({ initialMethod }: { initialMethod: string }) {
           {method !== "voucher" && (
             <>
               <label className="field-label" htmlFor="rb-user">
-                Username Roblox (demo)
+                Username Roblox
               </label>
               <input
                 id="rb-user"
@@ -247,7 +252,7 @@ export function RobuxPurchase({ initialMethod }: { initialMethod: string }) {
           )}
           <div className="notice">
             <Info size={18} />
-            <span>Simulasi saja. Tidak ada Robux yang dikirim.</span>
+            <span>Pembayaran dan pengiriman belum aktif.</span>
           </div>
           <div className="summary-line">
             <span>Nominal</span>
@@ -257,7 +262,9 @@ export function RobuxPurchase({ initialMethod }: { initialMethod: string }) {
           </div>
           <div className="summary-total">
             <span>Total</span>
-            <strong>{money(price)}</strong>
+            <strong>
+              <AnimatedPrice value={price} />
+            </strong>
           </div>
           <button
             className="btn primary w-full"

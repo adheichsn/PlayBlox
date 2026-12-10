@@ -1,6 +1,6 @@
 {
   "name": "playblox",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
@@ -9,7 +9,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:catalog": "node --test tests/catalog-regression.test.cjs"
   },
   "dependencies": {
     "next": "^15.5.0",

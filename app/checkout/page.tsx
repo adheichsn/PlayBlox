@@ -7,7 +7,7 @@ export default function Page() {
       <Breadcrumb
         items={[{ label: "Keranjang", href: "/cart" }, { label: "Checkout" }]}
       />
-      <h1 className="page-title mb-5">Checkout demo</h1>
+      <h1 className="page-title mb-5">Checkout</h1>
       <Checkout />
     </div>
   );

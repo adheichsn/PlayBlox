@@ -7,7 +7,7 @@ export default function Page() {
       <Breadcrumb items={[{ label: "Pusat Bantuan" }]} />
       <h1 className="page-title">Pusat bantuan</h1>
       <p className="muted mb-5">
-        Panduan untuk menggunakan prototype PLAYBLOX.
+        Panduan belanja dan informasi layanan PLAYBLOX.
       </p>
       <section className="panel" id="panduan">
         <SectionHeading title="Panduan belanja" />
@@ -42,7 +42,7 @@ export default function Page() {
           items={[
             {
               q: "Apakah transaksi asli sudah aktif?",
-              a: "Belum. Ini foundation UI dengan mock data.",
+              a: "Belum. Pembayaran dan pengiriman masih dalam tahap persiapan.",
             },
             {
               q: "Apakah harus memberikan password Roblox?",
@@ -56,7 +56,7 @@ export default function Page() {
         />
       </section>
       <section className="panel section" id="privasi">
-        <h2>Privasi demo</h2>
+        <h2>Privasi</h2>
         <p className="muted text-sm mt-2">
           Keranjang, preferensi tema dan pesanan simulasi disimpan di
           penyimpanan browser lokal. Gunakan data contoh dan jangan memasukkan
@@ -64,7 +64,7 @@ export default function Page() {
         </p>
       </section>
       <section className="panel section" id="ketentuan">
-        <h2>Ketentuan demo</h2>
+        <h2>Ketentuan</h2>
         <p className="muted text-sm mt-2">
           Harga dan produk merupakan ilustrasi. Tidak ada pembayaran,
           pengiriman, refund, atau penjualan nyata. Ketentuan produksi akan

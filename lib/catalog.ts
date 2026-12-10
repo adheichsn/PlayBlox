@@ -101,7 +101,7 @@ export const products: Product[] = [
     category,
     price,
     art: `/art/gamepass/fish-it/${id}.webp`,
-    description: `${name} — contoh produk katalog Fish It! untuk demonstrasi alur belanja.`,
+    description: `${name} adalah pilihan produk digital dalam katalog Fish It!. Ketersediaan dan harga akhir akan dikonfirmasi sebelum layanan aktif.`,
   })),
   ...others.map(([game, id, name, category, price]) => ({
     id: game + "-" + id,
@@ -111,7 +111,7 @@ export const products: Product[] = [
     price,
     art: `/art/gamepass/${game}/${id}.webp`,
     description:
-      "Contoh produk untuk demonstrasi katalog. Ketersediaan dan harga belum diverifikasi.",
+      "Produk digital dalam katalog game ini. Ketersediaan dan harga akhir akan dikonfirmasi sebelum layanan aktif.",
   })),
 ];
 export const money = (n: number) => "Rp" + n.toLocaleString("id-ID");

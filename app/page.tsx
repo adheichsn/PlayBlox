@@ -2,17 +2,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   ChevronRight,
-  Coins,
-  Gamepad2,
-  Gem,
   ShieldCheck,
   PackageCheck,
   Headphones,
   UserRound,
   Hourglass,
   Gift,
-  BookOpen,
 } from "lucide-react";
+import { Promotions } from "@/components/promotions";
 import { FeaturedGames, HomeProducts } from "@/components/catalog";
 import { Art, SectionHeading, FAQ } from "@/components/ui";
 const categories = [
@@ -41,7 +38,7 @@ export default function Home() {
       <FeaturedGames />
       <section className="section">
         <SectionHeading
-          title="Kategori pilihan"
+          title="Kategori Pilihan"
           subtitle="Mau belanja apa hari ini?"
         />
         <div className="category-grid">
@@ -61,18 +58,18 @@ export default function Home() {
       </section>
       <section className="robux-strip">
         <div className="robux-intro">
-          <span className="eyebrow light">ROBUX STORE</span>
+          <span className="eyebrow light">PILIHAN ROBUX</span>
           <h2>Top up Robux</h2>
           <p>Pilih paket yang sesuai kebutuhanmu.</p>
         </div>
         {[
           {
             n: "Via Username",
-            d: "Preview metode",
+            d: "Pilih nominal",
             m: "username",
             I: UserRound,
           },
-          { n: "Paket Hemat", d: "Preview metode", m: "hemat", I: Hourglass },
+          { n: "Paket Hemat", d: "Pilih nominal", m: "hemat", I: Hourglass },
           { n: "Gift Card", d: "Voucher digital", m: "voucher", I: Gift },
         ].map(({ n, d, m, I }) => (
           <Link className="method-mini" key={m} href={"/robux?method=" + m}>
@@ -88,17 +85,7 @@ export default function Home() {
         ))}
       </section>
       <div className="promo-grid section">
-        <Link href="/games/fish-it" className="promo-banner">
-          <div>
-            <span className="eyebrow light">EXPLORE FISH IT!</span>
-            <h2>Siap untuk tangkapan berikutnya?</h2>
-            <p>Jelajahi koleksi gamepass dan crate.</p>
-            <span className="btn white-btn">
-              Lihat katalog <ArrowRight size={16} />
-            </span>
-          </div>
-          <Art src="/art/banners/promo-fishing.webp" className="promo-art" />
-        </Link>
+        <Promotions />
         <Link href="/help" className="support-banner">
           <Headphones size={30} />
           <h2>Butuh bantuan?</h2>
@@ -152,7 +139,7 @@ export default function Home() {
           items={[
             {
               q: "Apakah sudah bisa membeli di PLAYBLOX?",
-              a: "Belum. Versi ini merupakan prototype untuk menguji tampilan dan alur belanja. Tidak ada pembayaran atau pengiriman asli.",
+              a: "PLAYBLOX sedang dalam tahap uji coba. Pembayaran dan pengiriman belum aktif.",
             },
             {
               q: "Apakah perlu password Roblox?",
@@ -160,7 +147,7 @@ export default function Home() {
             },
             {
               q: "Bagaimana cara cek pesanan?",
-              a: "Buka Cek Pesanan dan gunakan ID demo yang tersedia untuk mencoba timeline pesanan.",
+              a: "Buka Cek Pesanan dan gunakan nomor pesanan contoh untuk melihat status.",
             },
           ]}
         />

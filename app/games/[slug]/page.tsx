@@ -33,9 +33,7 @@ export default async function Page({
             <div>
               <h1 className="page-title">{game.name}: Gamepass & Items</h1>
               <p className="muted">{game.description}</p>
-              <span className="category-tag mt-3">
-                {game.tag} · Katalog demo
-              </span>
+              <span className="category-tag mt-3">{game.tag}</span>
             </div>
           </div>
         </div>
@@ -45,14 +43,14 @@ export default async function Page({
         <section className="section">
           <SectionHeading title={"Tentang " + game.name} />
           <p className="muted text-sm leading-relaxed">
-            {game.description} Produk dan harga adalah data demonstrasi.
-            Pengiriman aktual belum aktif.
+            {game.description} Harga masih bersifat ilustratif. Pembayaran dan
+            pengiriman belum aktif.
           </p>
-          <h3 className="font-semibold mt-5 mb-2">Cara order</h3>
+          <h3 className="font-semibold mt-5 mb-2">Cara belanja</h3>
           <ol className="list-decimal ml-5 text-sm muted space-y-2">
             <li>Pilih produk dari katalog.</li>
             <li>Periksa informasi produk dan akun penerima.</li>
-            <li>Tambahkan ke keranjang atau lanjut ke checkout demo.</li>
+            <li>Tambahkan ke keranjang atau lanjut ke checkout uji coba.</li>
           </ol>
         </section>
         <section className="section">

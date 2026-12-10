@@ -1,0 +1,48 @@
+// Content and image paths only. No payment/stock/discount claims.
+// Set enabled: false to hide a banner. Missing artwork uses a branded fallback.
+export const banners = [
+  {
+    id: "fish-it",
+    label: "FISH IT!",
+    title: "Mancing makin seru!",
+    description: "Gamepass, crate, dan server boost dalam satu katalog.",
+    href: "/games/fish-it",
+    cta: "Lihat katalog",
+    art: "/art/banners/promo-fishing.webp",
+    color: "#17376c",
+    enabled: true,
+  },
+  {
+    id: "blox-fruits",
+    label: "BLOX FRUITS",
+    title: "Siap untuk petualangan baru?",
+    description: "Jelajahi koleksi gamepass Blox Fruits.",
+    href: "/games/blox-fruits",
+    cta: "Lihat katalog",
+    art: "/art/banners/promo-blox-fruits.webp",
+    color: "#47305d",
+    enabled: true,
+  },
+  {
+    id: "the-forge",
+    label: "THE FORGE",
+    title: "Temukan perlengkapan pilihanmu.",
+    description: "Jelajahi koleksi item dan gamepass.",
+    href: "/games/the-forge",
+    cta: "Lihat katalog",
+    art: "/art/banners/promo-the-forge.webp",
+    color: "#334669",
+    enabled: true,
+  },
+  {
+    id: "robux",
+    label: "TOP UP ROBUX",
+    title: "Pilih nominal Robux-mu.",
+    description: "Temukan paket sesuai kebutuhan bermainmu.",
+    href: "/robux",
+    cta: "Lihat paket",
+    art: "/art/banners/promo-robux.webp",
+    color: "#193f96",
+    enabled: true,
+  },
+];

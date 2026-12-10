@@ -3,6 +3,7 @@ import Link from "next/link";
 import { products, gameBySlug, money } from "@/lib/catalog";
 import { Art, Breadcrumb, DemoNote, SectionHeading } from "@/components/ui";
 import { ProductPurchase } from "@/components/purchase";
+import { MotionGrid } from "@/components/motion/system";
 import { ProductCard } from "@/components/catalog";
 export function generateStaticParams() {
   return products.map((p) => ({ id: p.id }));
@@ -58,14 +59,14 @@ export default async function Page({
       </div>
       <section className="section">
         <SectionHeading title="Produk terkait" href={"/games/" + p.game} />
-        <div className="product-grid">
+        <MotionGrid className="product-grid">
           {products
             .filter((x) => x.game === p.game && x.id !== p.id)
             .slice(0, 6)
             .map((x) => (
               <ProductCard key={x.id} product={x} />
             ))}
-        </div>
+        </MotionGrid>
       </section>
     </div>
   );

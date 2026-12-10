@@ -10,7 +10,6 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
-  PackageCheck,
   Search,
   Wallet,
   Landmark,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import { useCart, type CartLine } from "@/lib/cart";
 import { money, cartArt } from "@/lib/catalog";
+import { AnimatedPrice, MotionGrid } from "./motion/system";
 import { Art, Empty, DemoNote } from "./ui";
 function useReady() {
   const [ready, setReady] = useState(false);
@@ -32,6 +32,11 @@ function useReady() {
 function Loading() {
   return (
     <div className="panel" role="status">
+      <div className="loading-skeleton" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
       Memuat keranjang…
     </div>
   );
@@ -45,9 +50,13 @@ export function Cart() {
   if (!ready) return <Loading />;
   return lines.length ? (
     <div className="purchase-grid">
-      <div className="space-y-3">
+      <MotionGrid className="space-y-3">
         {lines.map((l) => (
-          <article key={l.id} className="panel cart-line">
+          <article
+            key={l.id}
+            className="panel cart-line"
+            data-motion-key={l.id}
+          >
             <Art src={cartArt(l)} className="cart-art" />
             <div className="min-w-0 flex-1">
               <h2>{l.name}</h2>
@@ -75,7 +84,9 @@ export function Cart() {
                 >
                   <Minus size={15} />
                 </button>
-                <span>{l.quantity}</span>
+                <span key={l.quantity} className="motion-price">
+                  {l.quantity}
+                </span>
                 <button
                   aria-label={"Tambah " + l.name}
                   disabled={l.quantity >= 99}
@@ -87,18 +98,22 @@ export function Cart() {
             </div>
           </article>
         ))}
-      </div>
+      </MotionGrid>
       <aside className="panel purchase-panel sticky-summary">
         <h2>Ringkasan belanja</h2>
         <div className="summary-line">
           <span>
             Subtotal ({lines.reduce((n, l) => n + l.quantity, 0)} item)
           </span>
-          <strong>{money(total)}</strong>
+          <strong>
+            <AnimatedPrice value={total} />
+          </strong>
         </div>
         <div className="summary-total">
           <span>Total</span>
-          <strong>{money(total)}</strong>
+          <strong>
+            <AnimatedPrice value={total} />
+          </strong>
         </div>
         <Link href="/checkout" className="btn primary w-full">
           Lanjut checkout <ArrowRight size={16} />
@@ -198,7 +213,7 @@ export function Checkout() {
               {needs(l) ? (
                 <>
                   <label className="field-label" htmlFor={"user-" + l.id}>
-                    Username Roblox (demo)
+                    Username Roblox
                   </label>
                   <input
                     className="field"
@@ -219,7 +234,7 @@ export function Checkout() {
           ))}
         </div>
         <div className="panel">
-          <h2>2. Metode pembayaran demo</h2>
+          <h2>2. Metode pembayaran</h2>
           <div className="space-y-2 mt-4">
             {payOptions.map(({ name, Icon }) => (
               <label
@@ -251,12 +266,14 @@ export function Checkout() {
           </div>
         ))}
         <div className="summary-line">
-          <span>Biaya demo</span>
+          <span>Biaya transaksi (uji coba)</span>
           <strong>Rp0</strong>
         </div>
         <div className="summary-total">
           <span>Total</span>
-          <strong>{money(total)}</strong>
+          <strong>
+            <AnimatedPrice value={total} />
+          </strong>
         </div>
         <label className="flex items-start gap-2 text-sm">
           <input
@@ -394,12 +411,12 @@ export function Tracking({ initialId = "" }: { initialId?: string }) {
                 },
                 {
                   t: "Pembayaran",
-                  d: "Menunggu integrasi payment gateway.",
+                  d: "Pembayaran belum aktif.",
                   done: false,
                 },
                 {
                   t: "Pengiriman",
-                  d: "Belum tersedia pada versi demo.",
+                  d: "Pengiriman belum aktif.",
                   done: false,
                 },
                 {
@@ -441,7 +458,10 @@ export function AuthForm({ register = false }: { register?: boolean }) {
       <h1 className="page-title">
         {register ? "Buat akun PLAYBLOX" : "Masuk ke PLAYBLOX"}
       </h1>
-      <p className="muted text-sm mb-5">Preview tampilan akun pelanggan.</p>
+      <p className="muted text-sm mb-5">
+        Layanan akun belum aktif. Gunakan informasi contoh untuk mencoba
+        formulir.
+      </p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -473,7 +493,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
           required
         />
         <label htmlFor="password" className="field-label">
-          Password demo PLAYBLOX
+          Password contoh PLAYBLOX
         </label>
         <input
           id="password"
@@ -495,7 +515,7 @@ export function AuthForm({ register = false }: { register?: boolean }) {
       {submitted && (
         <div className="notice mt-4" role="status">
           <Info size={18} />
-          Form valid. Autentikasi belum diintegrasikan.
+          Formulir berhasil diperiksa. Pembuatan akun belum tersedia.
         </div>
       )}
       <p className="text-sm mt-4 text-center muted">

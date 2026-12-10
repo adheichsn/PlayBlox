@@ -197,11 +197,16 @@ export function Header() {
               setTheme(resolvedTheme === "dark" ? "light" : "dark")
             }
           >
-            {mounted && resolvedTheme === "dark" ? (
-              <Sun size={20} />
-            ) : (
-              <Moon size={20} />
-            )}
+            <span
+              className="theme-icon"
+              key={mounted && resolvedTheme === "dark" ? "sun" : "moon"}
+            >
+              {mounted && resolvedTheme === "dark" ? (
+                <Sun size={20} />
+              ) : (
+                <Moon size={20} />
+              )}
+            </span>
           </button>
           <Link href="/login" className="btn primary login-link">
             Masuk
@@ -310,8 +315,8 @@ export function Header() {
         </nav>
       )}
       <div className="announce">
-        <span className="preview-dot" aria-hidden="true" /> Mode preview{" "}
-        <span aria-hidden="true">·</span> Katalog contoh, transaksi belum aktif.
+        <span className="preview-dot" aria-hidden="true" /> PLAYBLOX sedang
+        dalam tahap uji coba. Pembayaran dan pengiriman belum aktif.
       </div>
     </header>
   );
@@ -356,8 +361,8 @@ export function Footer() {
         <div>
           <Logo />
           <p className="muted text-sm mt-4 max-w-xs">
-            Katalog digital untuk kebutuhan gaming Roblox. PLAYBLOX adalah
-            prototype independen, bukan layanan resmi Roblox.
+            Katalog digital untuk kebutuhan gaming Roblox. PLAYBLOX adalah toko
+            independen, bukan layanan resmi Roblox.
           </p>
         </div>
         <div>
@@ -374,8 +379,8 @@ export function Footer() {
         </div>
         <div>
           <h3>Informasi</h3>
-          <Link href="/help#privasi">Privasi demo</Link>
-          <Link href="/help#ketentuan">Ketentuan demo</Link>
+          <Link href="/help#privasi">Privasi</Link>
+          <Link href="/help#ketentuan">Ketentuan</Link>
           <Link href="/login">Akun PLAYBLOX</Link>
         </div>
       </div>
@@ -407,9 +412,7 @@ export function Footer() {
           )}
         </div>
       </div>
-      <div className="copyright">
-        © 2026 PLAYBLOX · Independent demo storefront
-      </div>
+      <div className="copyright">© 2026 PLAYBLOX · Digital Gaming Store</div>
     </footer>
   );
 }

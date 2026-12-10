@@ -33,6 +33,17 @@ function Asset({
       sizes={sizes}
       unoptimized
       priority={priority}
+      onLoad={(event) => {
+        if (
+          !priority &&
+          !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          event.currentTarget.animate?.([{ opacity: 0.5 }, { opacity: 1 }], {
+            duration: 280,
+            easing: "ease-out",
+          });
+        }
+      }}
       onError={() => setFailed(true)}
     />
   );
