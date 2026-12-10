@@ -1,0 +1,344 @@
+"use client";
+import Link from "next/link";
+import { useState, useEffect } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ShoppingCart,
+  Gamepad2,
+  Check,
+  Search,
+  ChevronRight,
+  Package,
+  Filter,
+  Coins,
+  Gem,
+} from "lucide-react";
+import {
+  games,
+  products,
+  money,
+  gameBySlug,
+  type Game,
+  type Product,
+} from "@/lib/catalog";
+import { useCart } from "@/lib/cart";
+import { Art, Empty, SectionHeading } from "./ui";
+export function FeaturedGames() {
+  const [ref, api] = useEmblaCarousel({
+    align: "start",
+    containScroll: "trimSnaps",
+    slidesToScroll: 1,
+  });
+  const [prev, setPrev] = useState(false),
+    [next, setNext] = useState(true);
+  useEffect(() => {
+    if (!api) return;
+    const update = () => {
+      setPrev(api.canScrollPrev());
+      setNext(api.canScrollNext());
+    };
+    update();
+    api.on("select", update);
+    api.on("reInit", update);
+    return () => {
+      api.off("select", update);
+      api.off("reInit", update);
+    };
+  }, [api]);
+  return (
+    <section className="featured" aria-label="Game pilihan">
+      <div className="featured-top">
+        <div>
+          <span className="eyebrow light">PLAYBLOX / GAME STORE</span>
+          <h1>Game pilihan untukmu</h1>
+          <p>Jelajahi gamepass dari game Roblox favoritmu.</p>
+        </div>
+        <div className="featured-controls">
+          <button
+            className="carousel-arrow"
+            aria-label="Game sebelumnya"
+            disabled={!prev}
+            onClick={() => api?.scrollPrev()}
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <button
+            className="carousel-arrow"
+            aria-label="Game berikutnya"
+            disabled={!next}
+            onClick={() => api?.scrollNext()}
+          >
+            <ArrowRight size={18} />
+          </button>
+        </div>
+      </div>
+      <div className="embla" ref={ref}>
+        <div className="embla-track">
+          {games.map((g, i) => (
+            <div className="embla-slide" key={g.slug}>
+              <GameCard game={g} priority={i < 4} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+export function GameCard({
+  game,
+  priority = false,
+}: {
+  game: Game;
+  priority?: boolean;
+}) {
+  const count = products.filter((p) => p.game === game.slug).length;
+  return (
+    <Link href={"/games/" + game.slug} className="game-card">
+      <Art src={game.art} className="game-art" priority={priority} />
+      <div className="game-body">
+        <div className="flex items-start justify-between gap-2">
+          <h3>{game.name}</h3>
+          <ChevronRight size={17} className="shrink-0 muted" />
+        </div>
+        <p>
+          {count} produk <span>·</span> {game.tag}
+        </p>
+        <span className="game-cta">
+          Jelajahi katalog <ArrowRight size={14} />
+        </span>
+      </div>
+    </Link>
+  );
+}
+export function ProductCard({ product: p }: { product: Product }) {
+  const add = useCart((s) => s.add);
+  const [added, setAdded] = useState(false);
+  useEffect(() => {
+    if (!added) return;
+    const id = setTimeout(() => setAdded(false), 1500);
+    return () => clearTimeout(id);
+  }, [added]);
+  return (
+    <article className="product-card">
+      <div className="product-top">
+        <Link href={"/products/" + p.id} tabIndex={-1} aria-hidden="true">
+          <Art src={p.art} className="product-art" />
+        </Link>
+        <div className="min-w-0">
+          <Link href={"/products/" + p.id} className="product-name">
+            {p.name}
+          </Link>
+          <p className="product-game">{gameBySlug(p.game)?.name}</p>
+          <span className="category-tag">
+            <Package size={12} />
+            {p.category}
+          </span>
+        </div>
+      </div>
+      <div className="product-bottom">
+        <strong>{money(p.price)}</strong>
+        <div className="flex gap-2 items-center">
+          <button
+            className="icon-btn add-cart"
+            aria-label={"Tambah " + p.name + " ke keranjang"}
+            onClick={() => {
+              add({
+                id: p.id,
+                name: p.name,
+                detail: gameBySlug(p.game)?.name || p.category,
+                price: p.price,
+                art: p.art,
+              });
+              setAdded(true);
+            }}
+          >
+            {added ? <Check size={17} /> : <ShoppingCart size={17} />}
+          </button>
+          <Link href={"/products/" + p.id} className="btn primary buy-btn">
+            Beli sekarang
+          </Link>
+        </div>
+      </div>
+      <span className="sr-only" role="status">
+        {added ? p.name + " ditambahkan ke keranjang" : ""}
+      </span>
+    </article>
+  );
+}
+export function HomeProducts() {
+  const [game, setGame] = useState("fish-it");
+  const list = products.filter((p) => p.game === game).slice(0, 9);
+  return (
+    <section className="section">
+      <SectionHeading
+        title="Produk pilihan gamers"
+        subtitle="Cari gamepass dan item dari game favoritmu."
+        href={"/games/" + game}
+      />
+      <div className="chips" aria-label="Filter game">
+        {games.map((g) => (
+          <button
+            key={g.slug}
+            className={"chip " + (game === g.slug ? "selected" : "")}
+            aria-pressed={game === g.slug}
+            onClick={() => setGame(g.slug)}
+          >
+            <Art src={g.art} className="chip-art" />
+            {g.name}
+          </button>
+        ))}
+      </div>
+      <div className="product-grid">
+        {list.map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
+      </div>
+    </section>
+  );
+}
+export function GameDirectory({
+  initialQuery = "",
+}: {
+  initialQuery?: string;
+}) {
+  const [q, setQ] = useState(initialQuery);
+  useEffect(() => setQ(initialQuery), [initialQuery]);
+  const term = q.trim().toLowerCase();
+  const list = games.filter(
+    (g) =>
+      g.name.toLowerCase().includes(term) || g.tag.toLowerCase().includes(term),
+  );
+  const matches = term
+    ? products.filter((p) => p.name.toLowerCase().includes(term))
+    : [];
+  return (
+    <>
+      <label className="input-shell search-local">
+        <Search size={18} />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Cari nama game atau produk"
+          aria-label="Cari game atau produk"
+        />
+      </label>
+      <div className="section-heading mt-5">
+        <h2>{term ? "Game ditemukan" : "Semua game"}</h2>
+        <span className="muted text-sm">{list.length} game</span>
+      </div>
+      {list.length ? (
+        <div className="directory-grid">
+          {list.map((g) => (
+            <GameCard key={g.slug} game={g} />
+          ))}
+        </div>
+      ) : (
+        <Empty
+          title="Game tidak ditemukan"
+          description="Coba kata kunci lain."
+        />
+      )}
+      {term && (
+        <section className="section">
+          <SectionHeading
+            title="Hasil produk"
+            subtitle={`${matches.length} produk ditemukan`}
+          />
+          {matches.length ? (
+            <div className="product-grid">
+              {matches.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          ) : (
+            <Empty
+              title="Produk tidak ditemukan"
+              description="Coba kata kunci lain."
+            />
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+export function GameProducts({ game }: { game: string }) {
+  const [category, setCategory] = useState("Semua"),
+    [q, setQ] = useState(""),
+    [sort, setSort] = useState("default");
+  const source = products.filter((p) => p.game === game);
+  const cats = ["Semua", ...new Set(source.map((p) => p.category))];
+  const list = source
+    .filter(
+      (p) =>
+        (category === "Semua" || p.category === category) &&
+        p.name.toLowerCase().includes(q.trim().toLowerCase()),
+    )
+    .sort((a, b) =>
+      sort === "low"
+        ? a.price - b.price
+        : sort === "high"
+          ? b.price - a.price
+          : sort === "az"
+            ? a.name.localeCompare(b.name)
+            : 0,
+    );
+  return (
+    <>
+      <label className="input-shell search-local">
+        <Search size={18} />
+        <input
+          placeholder="Cari produk di game ini..."
+          aria-label="Cari produk"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      </label>
+      <div className="chips mt-4">
+        {cats.map((c) => (
+          <button
+            key={c}
+            className={"chip " + (c === category ? "selected" : "")}
+            aria-pressed={category === c}
+            onClick={() => setCategory(c)}
+          >
+            {c}
+            <span className="chip-count">
+              {c === "Semua"
+                ? source.length
+                : source.filter((p) => p.category === c).length}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="sort-row">
+        <span className="muted text-sm" role="status">
+          {list.length} produk
+        </span>
+        <label className="sort-label">
+          <Filter size={15} />
+          <span>Urutkan</span>
+          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="default">Rekomendasi</option>
+            <option value="low">Harga terendah</option>
+            <option value="high">Harga tertinggi</option>
+            <option value="az">Nama A–Z</option>
+          </select>
+        </label>
+      </div>
+      {list.length ? (
+        <div className="product-grid">
+          {list.map((p) => (
+            <ProductCard product={p} key={p.id} />
+          ))}
+        </div>
+      ) : (
+        <Empty
+          title="Produk tidak ditemukan"
+          description="Ubah kategori atau kata kunci pencarian."
+        />
+      )}
+    </>
+  );
+}
