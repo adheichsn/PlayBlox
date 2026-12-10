@@ -20,14 +20,14 @@ export const games: Game[] = [
     name: "Blox Fruits",
     tag: "Adventure",
     description: "Jelajahi dunia petualangan dan koleksi gamepass pilihan.",
-    art: "/art/blox-fruits.svg",
+    art: "/art/games/blox-fruits.webp",
   },
   {
     slug: "cdid",
     name: "Car Driving Indonesia",
     tag: "Driving",
     description: "Pilihan produk untuk pengalaman berkendara di CDID.",
-    art: "/art/cdid.svg",
+    art: "/art/games/cdid.webp",
   },
   {
     slug: "fish-it",
@@ -35,7 +35,7 @@ export const games: Game[] = [
     tag: "Fishing",
     description:
       "Gamepass, crate, dan perlengkapan untuk petualangan memancingmu.",
-    art: "/art/fish-it.svg",
+    art: "/art/games/fish-it.webp",
   },
   {
     slug: "the-forge",
@@ -43,28 +43,28 @@ export const games: Game[] = [
     tag: "Adventure",
     description:
       "Jelajahi katalog produk untuk petualangan crafting dan mining.",
-    art: "/art/the-forge.svg",
+    art: "/art/games/the-forge.webp",
   },
   {
     slug: "evade",
     name: "Evade",
     tag: "Survival",
     description: "Temukan pilihan produk untuk bermain bersama teman.",
-    art: "/art/evade.svg",
+    art: "/art/games/evade.webp",
   },
   {
     slug: "fisch",
     name: "Fisch",
     tag: "Fishing",
     description: "Katalog produk untuk perjalanan memancing di Fisch.",
-    art: "/art/fisch.svg",
+    art: "/art/games/fisch.webp",
   },
   {
     slug: "brookhaven",
     name: "Brookhaven RP",
     tag: "Roleplay",
     description: "Temukan produk untuk pengalaman roleplay.",
-    art: "/art/brookhaven.svg",
+    art: "/art/games/brookhaven.webp",
   },
 ];
 const fish = [
@@ -94,22 +94,22 @@ const others = [
   ["brookhaven", "premium", "Premium", "Gamepass", 42000, "crown"],
 ] as const;
 export const products: Product[] = [
-  ...fish.map(([id, name, category, price, art]) => ({
+  ...fish.map(([id, name, category, price]) => ({
     id: "fish-it-" + id,
     game: "fish-it",
     name,
     category,
     price,
-    art: `/art/item-${art}.svg`,
+    art: `/art/gamepass/fish-it/${id}.webp`,
     description: `${name} — contoh produk katalog Fish It! untuk demonstrasi alur belanja.`,
   })),
-  ...others.map(([game, id, name, category, price, art]) => ({
+  ...others.map(([game, id, name, category, price]) => ({
     id: game + "-" + id,
     game,
     name,
     category,
     price,
-    art: `/art/item-${art}.svg`,
+    art: `/art/gamepass/${game}/${id}.webp`,
     description:
       "Contoh produk untuk demonstrasi katalog. Ketersediaan dan harga belum diverifikasi.",
   })),
@@ -121,3 +121,12 @@ export const robuxPackages = [
 ];
 export const robuxPrice = (amount: number, method: string) =>
   amount * (method === "voucher" ? 150 : method === "hemat" ? 125 : 135);
+
+// Resolve old persisted cart artwork without touching quantities or prices.
+export function cartArt(line: { id: string; art: string }) {
+  const id = line.id.split("@")[0];
+  return (
+    products.find((p) => p.id === id)?.art ??
+    (id.startsWith("robux-") ? "/art/robux/robux.webp" : line.art)
+  );
+}

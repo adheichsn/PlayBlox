@@ -143,7 +143,7 @@ export function RobuxPurchase({ initialMethod }: { initialMethod: string }) {
       name: `${amount.toLocaleString("id-ID")} Robux`,
       detail: methods.find((m) => m.id === method)?.name || "Robux",
       price,
-      art: "/art/robux.svg",
+      art: "/art/robux/robux.webp",
       recipient: method === "voucher" ? undefined : user.trim(),
     });
     router.push("/cart");
@@ -213,7 +213,7 @@ export function RobuxPurchase({ initialMethod }: { initialMethod: string }) {
                   onClick={() => setAmount(n)}
                 >
                   <div className="flex gap-2 items-center">
-                    <Art src="/art/robux.svg" className="coin-art" />
+                    <Art src="/art/robux/robux.webp" className="coin-art" />
                     <strong>{n.toLocaleString("id-ID")}</strong>
                   </div>
                   <span>{money(robuxPrice(n, method))}</span>

@@ -1,30 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, ArrowRight } from "lucide-react";
-import Image from "next/image";
-export function Art({
-  src,
-  alt = "",
-  className = "",
-  priority = false,
-}: {
-  src: string;
-  alt?: string;
-  className?: string;
-  priority?: boolean;
-}) {
-  return (
-    <span className={"art " + className}>
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 260px"
-        unoptimized
-        priority={priority}
-      />
-    </span>
-  );
-}
+export { Art } from "./art";
 export function SectionHeading({
   title,
   subtitle,

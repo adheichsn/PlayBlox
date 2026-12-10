@@ -20,19 +20,19 @@ const categories = [
     name: "Robux",
     desc: "Pilih nominal Robux",
     href: "/robux",
-    art: "/art/robux.svg",
+    art: "/art/robux/robux.webp",
   },
   {
     name: "Gamepass",
     desc: "Jelajahi semua game",
     href: "/games",
-    art: "/art/category-pass.svg",
+    art: "/art/categories/gamepass.webp",
   },
   {
     name: "In-game Items",
     desc: "Crate & item pilihan",
     href: "/games",
-    art: "/art/category-gem.svg",
+    art: "/art/categories/items.webp",
   },
 ];
 export default function Home() {
@@ -97,7 +97,7 @@ export default function Home() {
               Lihat katalog <ArrowRight size={16} />
             </span>
           </div>
-          <Art src="/art/promo-fishing.svg" className="promo-art" />
+          <Art src="/art/banners/promo-fishing.webp" className="promo-art" />
         </Link>
         <Link href="/help" className="support-banner">
           <Headphones size={30} />
@@ -119,17 +119,17 @@ export default function Home() {
           {[
             {
               title: "Cara memilih paket Robux",
-              art: "/art/guide-robux.svg",
+              art: "/art/guides/robux.webp",
               href: "/robux",
             },
             {
               title: "Jelajahi gamepass Fish It!",
-              art: "/art/guide-fish.svg",
+              art: "/art/guides/fish-it.webp",
               href: "/games/fish-it",
             },
             {
               title: "Cara melacak pesanan",
-              art: "/art/guide-order.svg",
+              art: "/art/guides/order.webp",
               href: "/track",
             },
           ].map((a) => (

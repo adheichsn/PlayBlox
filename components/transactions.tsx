@@ -18,7 +18,7 @@ import {
   Info,
 } from "lucide-react";
 import { useCart, type CartLine } from "@/lib/cart";
-import { money } from "@/lib/catalog";
+import { money, cartArt } from "@/lib/catalog";
 import { Art, Empty, DemoNote } from "./ui";
 function useReady() {
   const [ready, setReady] = useState(false);
@@ -48,7 +48,7 @@ export function Cart() {
       <div className="space-y-3">
         {lines.map((l) => (
           <article key={l.id} className="panel cart-line">
-            <Art src={l.art} className="cart-art" />
+            <Art src={cartArt(l)} className="cart-art" />
             <div className="min-w-0 flex-1">
               <h2>{l.name}</h2>
               <p className="muted text-sm">{l.detail}</p>

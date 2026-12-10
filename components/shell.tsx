@@ -2,10 +2,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Search,
-  ShoppingCart,
   Moon,
   Sun,
   Grid2X2,
@@ -20,7 +19,8 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import { useCart } from "@/lib/cart";
+import { CartDrawer } from "./cart-drawer";
+import { Art } from "./ui";
 import { games, products, money } from "@/lib/catalog";
 export function Logo() {
   return (
@@ -53,11 +53,44 @@ export function Header() {
     [q, setQ] = useState(""),
     [open, setOpen] = useState(false),
     [menu, setMenu] = useState(false);
-  const count = useCart((s) => s.lines.reduce((n, x) => n + x.quantity, 0));
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const categoryRef = useRef<HTMLDivElement>(null);
+  const categoryTrigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const keyboard = (e: KeyboardEvent) => {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "k" &&
+        !document.querySelector("dialog[open]")
+      ) {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+      if (
+        e.key === "Escape" &&
+        categoryRef.current?.contains(document.activeElement)
+      ) {
+        setCategoriesOpen(false);
+        categoryTrigger.current?.focus();
+      }
+    };
+    const outside = (e: PointerEvent) => {
+      if (!categoryRef.current?.contains(e.target as Node))
+        setCategoriesOpen(false);
+    };
+    document.addEventListener("keydown", keyboard);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      document.removeEventListener("keydown", keyboard);
+      document.removeEventListener("pointerdown", outside);
+    };
+  }, []);
   useEffect(() => setMounted(true), []);
   useEffect(() => {
     setOpen(false);
     setMenu(false);
+    setCategoriesOpen(false);
     setQ("");
   }, [path]);
   const term = q.trim().toLowerCase();
@@ -83,12 +116,18 @@ export function Header() {
             if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Escape") setOpen(false);
+            if (e.key === "Escape") {
+              setOpen(false);
+              searchRef.current?.focus();
+            }
           }}
         >
           <Search size={18} aria-hidden="true" />
           <input
+            ref={searchRef}
             aria-label="Cari game atau produk"
+            autoComplete="off"
+            aria-controls={open && term ? "global-search-results" : undefined}
             placeholder="Cari game atau gamepass..."
             value={q}
             onFocus={() => setOpen(true)}
@@ -100,21 +139,40 @@ export function Header() {
           <button aria-label="Cari" className="search-enter" type="submit">
             Cari
           </button>
+          <kbd className="search-shortcut" aria-hidden="true">
+            Ctrl K
+          </kbd>
           {open && term && (
-            <div className="search-results">
+            <div className="search-results" id="global-search-results">
               <p className="muted text-xs font-semibold px-3 py-2">
                 Hasil pencarian
               </p>
               {gs.map((g) => (
-                <Link key={g.slug} href={"/games/" + g.slug}>
-                  {g.name}
-                  <small>Game</small>
+                <Link
+                  key={g.slug}
+                  href={"/games/" + g.slug}
+                  onClick={() => setOpen(false)}
+                >
+                  <Art src={g.art} className="search-art" />
+                  <span className="search-name">
+                    {g.name}
+                    <small>Game</small>
+                  </span>
+                  <ArrowUpRight size={15} />
                 </Link>
               ))}
               {ps.map((p) => (
-                <Link key={p.id} href={"/products/" + p.id}>
-                  {p.name}
-                  <small>{money(p.price)}</small>
+                <Link
+                  key={p.id}
+                  href={"/products/" + p.id}
+                  onClick={() => setOpen(false)}
+                >
+                  <Art src={p.art} className="search-art" />
+                  <span className="search-name">
+                    {p.name}
+                    <small>{money(p.price)}</small>
+                  </span>
+                  <ArrowUpRight size={15} />
                 </Link>
               ))}
               {!gs.length && !ps.length && (
@@ -127,19 +185,14 @@ export function Header() {
           )}
         </form>
         <div className="header-actions">
-          <Link
-            href="/cart"
-            className="icon-btn cart-icon"
-            aria-label={"Keranjang, " + (mounted ? count : 0) + " item"}
-          >
-            <ShoppingCart size={20} />
-            {mounted && count > 0 && (
-              <span className="cart-count">{count}</span>
-            )}
-          </Link>
+          <CartDrawer />
           <button
             className="icon-btn"
-            aria-label="Ganti tema"
+            aria-label={
+              mounted && resolvedTheme === "dark"
+                ? "Aktifkan tema terang"
+                : "Aktifkan tema gelap"
+            }
             onClick={() =>
               setTheme(resolvedTheme === "dark" ? "light" : "dark")
             }
@@ -166,15 +219,70 @@ export function Header() {
       <div className="header-sub">
         <div className="wrap sub-inner">
           <nav aria-label="Navigasi utama">
-            {nav.map(({ href, name, Icon }, i) => (
+            <div
+              className="category-menu"
+              ref={categoryRef}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget))
+                  setCategoriesOpen(false);
+              }}
+            >
+              <button
+                ref={categoryTrigger}
+                className="category-trigger"
+                aria-expanded={categoriesOpen}
+                aria-controls={categoriesOpen ? "category-popover" : undefined}
+                onClick={() => setCategoriesOpen((v) => !v)}
+              >
+                <Grid2X2 size={16} /> Kategori <ChevronDown size={14} />
+              </button>
+              {categoriesOpen && (
+                <div id="category-popover" className="category-popover">
+                  <div className="category-popover-top">
+                    <div>
+                      <strong>Jelajahi PLAYBLOX</strong>
+                      <p className="muted text-xs">
+                        Pilih koleksi yang kamu cari.
+                      </p>
+                    </div>
+                    <Link
+                      href="/games"
+                      onClick={() => setCategoriesOpen(false)}
+                    >
+                      Semua game <ArrowUpRight size={14} />
+                    </Link>
+                  </div>
+                  <div className="category-popover-grid">
+                    <Link
+                      href="/robux"
+                      onClick={() => setCategoriesOpen(false)}
+                    >
+                      <Art src="/art/robux/robux.webp" className="search-art" />
+                      Top Up Robux
+                    </Link>
+                    {games.map((g) => (
+                      <Link
+                        key={g.slug}
+                        href={`/games/${g.slug}`}
+                        onClick={() => setCategoriesOpen(false)}
+                      >
+                        <Art src={g.art} className="search-art" />
+                        {g.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            {nav.slice(1).map(({ href, name, Icon }) => (
               <Link
                 key={name}
                 href={href}
-                className={path.startsWith(href) && i !== 0 ? "active" : ""}
+                aria-current={path.startsWith(href) ? "page" : undefined}
+                className={path.startsWith(href) ? "active" : ""}
               >
                 <Icon size={16} />
                 {name}
-                {i === 0 && <ChevronDown size={12} />}
               </Link>
             ))}
           </nav>
@@ -202,8 +310,8 @@ export function Header() {
         </nav>
       )}
       <div className="announce">
-        PLAYBLOX Preview <span aria-hidden="true">·</span> Katalog dan harga
-        contoh, transaksi belum aktif.
+        <span className="preview-dot" aria-hidden="true" /> Mode preview{" "}
+        <span aria-hidden="true">·</span> Katalog contoh, transaksi belum aktif.
       </div>
     </header>
   );
@@ -223,6 +331,11 @@ export function MobileNav() {
         <Link
           key={href}
           href={href}
+          aria-current={
+            (href === "/" ? path === "/" : path.startsWith(href))
+              ? "page"
+              : undefined
+          }
           className={
             (href === "/" ? path === "/" : path.startsWith(href))
               ? "active"

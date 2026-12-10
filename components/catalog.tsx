@@ -5,6 +5,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   ShoppingCart,
   Gamepad2,
   Check,
@@ -30,14 +31,19 @@ export function FeaturedGames() {
     align: "start",
     containScroll: "trimSnaps",
     slidesToScroll: 1,
+    breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
   });
   const [prev, setPrev] = useState(false),
     [next, setNext] = useState(true);
+  const [selected, setSelected] = useState(0);
+  const [snaps, setSnaps] = useState<number[]>([]);
   useEffect(() => {
     if (!api) return;
     const update = () => {
       setPrev(api.canScrollPrev());
       setNext(api.canScrollNext());
+      setSelected(api.selectedScrollSnap());
+      setSnaps(api.scrollSnapList());
     };
     update();
     api.on("select", update);
@@ -51,7 +57,9 @@ export function FeaturedGames() {
     <section className="featured" aria-label="Game pilihan">
       <div className="featured-top">
         <div>
-          <span className="eyebrow light">PLAYBLOX / GAME STORE</span>
+          <span className="eyebrow light featured-label">
+            <Gamepad2 size={14} /> PLAYBLOX COLLECTION
+          </span>
           <h1>Game pilihan untukmu</h1>
           <p>Jelajahi gamepass dari game Roblox favoritmu.</p>
         </div>
@@ -83,6 +91,23 @@ export function FeaturedGames() {
           ))}
         </div>
       </div>
+      <div className="featured-footer">
+        <div className="carousel-dots" aria-label="Posisi carousel">
+          {snaps.map((_, i) => (
+            <button
+              key={i}
+              aria-label={`Ke posisi ${i + 1}`}
+              aria-current={selected === i ? "true" : undefined}
+              onClick={() => api?.scrollTo(i)}
+            >
+              <span />
+            </button>
+          ))}
+        </div>
+        <Link href="/games" className="text-link">
+          Semua game <ArrowUpRight size={15} />
+        </Link>
+      </div>
     </section>
   );
 }
@@ -96,15 +121,16 @@ export function GameCard({
   const count = products.filter((p) => p.game === game.slug).length;
   return (
     <Link href={"/games/" + game.slug} className="game-card">
-      <Art src={game.art} className="game-art" priority={priority} />
+      <div className="game-visual">
+        <Art src={game.art} className="game-art" priority={priority} />
+        <span className="game-type">{game.tag}</span>
+      </div>
       <div className="game-body">
         <div className="flex items-start justify-between gap-2">
           <h3>{game.name}</h3>
           <ChevronRight size={17} className="shrink-0 muted" />
         </div>
-        <p>
-          {count} produk <span>·</span> {game.tag}
-        </p>
+        <p>{count} produk tersedia di katalog</p>
         <span className="game-cta">
           Jelajahi katalog <ArrowRight size={14} />
         </span>
@@ -114,23 +140,24 @@ export function GameCard({
 }
 export function ProductCard({ product: p }: { product: Product }) {
   const add = useCart((s) => s.add);
-  const [added, setAdded] = useState(false);
+  const [feedback, setFeedback] = useState(0);
+  const added = feedback > 0;
   useEffect(() => {
-    if (!added) return;
-    const id = setTimeout(() => setAdded(false), 1500);
+    if (!feedback) return;
+    const id = setTimeout(() => setFeedback(0), 1500);
     return () => clearTimeout(id);
-  }, [added]);
+  }, [feedback]);
   return (
     <article className="product-card">
       <div className="product-top">
-        <Link href={"/products/" + p.id} tabIndex={-1} aria-hidden="true">
+        <Link href={"/products/" + p.id} tabIndex={-1} aria-label={p.name}>
           <Art src={p.art} className="product-art" />
         </Link>
         <div className="min-w-0">
+          <p className="product-game">{gameBySlug(p.game)?.name}</p>
           <Link href={"/products/" + p.id} className="product-name">
             {p.name}
           </Link>
-          <p className="product-game">{gameBySlug(p.game)?.name}</p>
           <span className="category-tag">
             <Package size={12} />
             {p.category}
@@ -138,10 +165,13 @@ export function ProductCard({ product: p }: { product: Product }) {
         </div>
       </div>
       <div className="product-bottom">
-        <strong>{money(p.price)}</strong>
+        <div className="price-stack">
+          <span>Harga</span>
+          <strong>{money(p.price)}</strong>
+        </div>
         <div className="flex gap-2 items-center">
           <button
-            className="icon-btn add-cart"
+            className={"icon-btn add-cart " + (added ? "is-added" : "")}
             aria-label={"Tambah " + p.name + " ke keranjang"}
             onClick={() => {
               add({
@@ -151,13 +181,13 @@ export function ProductCard({ product: p }: { product: Product }) {
                 price: p.price,
                 art: p.art,
               });
-              setAdded(true);
+              setFeedback((v) => v + 1);
             }}
           >
             {added ? <Check size={17} /> : <ShoppingCart size={17} />}
           </button>
           <Link href={"/products/" + p.id} className="btn primary buy-btn">
-            Beli sekarang
+            Beli <ArrowUpRight size={14} />
           </Link>
         </div>
       </div>
