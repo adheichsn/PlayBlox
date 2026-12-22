@@ -1,6 +1,6 @@
 {
   "name": "playblox",
-  "version": "1.1.2",
+  "version": "1.2.0-alpha.1",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
@@ -10,24 +10,29 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:catalog": "node --test tests/catalog-regression.test.cjs"
+    "test:catalog": "node --test tests/catalog-regression.test.cjs",
+    "test:foundation": "node --test tests/foundation-db.test.mjs tests/check-catalog-db.test.mjs",
+    "check:db": "node --env-file=.env.local scripts/check-catalog-db.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "embla-carousel-react": "^8.5.2",
+    "lucide-react": "^0.468.0",
     "next": "^15.5.0",
+    "next-themes": "^0.4.6",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "lucide-react": "^0.468.0",
-    "next-themes": "^0.4.6",
-    "zustand": "^5.0.3",
-    "embla-carousel-react": "^8.5.2"
+    "zustand": "^5.0.3"
   },
   "devDependencies": {
-    "typescript": "^5.8.0",
+    "@electric-sql/pglite": "0.6.4",
+    "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "postcss": "^8.5.0",
     "tailwindcss": "^4.1.0",
-    "@tailwindcss/postcss": "^4.1.0",
-    "postcss": "^8.5.0"
+    "typescript": "^5.8.0"
   }
 }
