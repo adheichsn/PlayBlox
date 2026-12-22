@@ -19,6 +19,8 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import { AnnouncementBar } from "./announcement";
+import { MotionPreferenceButton } from "./motion/rotation";
 import { CartDrawer } from "./cart-drawer";
 import { Art } from "./ui";
 import { games, products, money } from "@/lib/catalog";
@@ -314,10 +316,7 @@ export function Header() {
           <Link href="/help">Bantuan</Link>
         </nav>
       )}
-      <div className="announce">
-        <span className="preview-dot" aria-hidden="true" /> PLAYBLOX sedang
-        dalam tahap uji coba. Pembayaran dan pengiriman belum aktif.
-      </div>
+      <AnnouncementBar />
     </header>
   );
 }
@@ -412,7 +411,10 @@ export function Footer() {
           )}
         </div>
       </div>
-      <div className="copyright">© 2026 PLAYBLOX · Digital Gaming Store</div>
+      <div className="copyright footer-bottom">
+        <span>© 2026 PLAYBLOX · Digital Gaming Store</span>
+        <MotionPreferenceButton />
+      </div>
     </footer>
   );
 }

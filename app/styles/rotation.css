@@ -1,0 +1,471 @@
+/* V1.1.2 — Home motion. Embla owns track transforms; animate content only. */
+.featured-motion {
+  --rotation-duration: 4000ms;
+  --featured-gap: 12px;
+  isolation: isolate;
+  background: linear-gradient(120deg, #102b5b 0%, #164092 52%, #2254d5 100%);
+}
+.dark .featured-motion {
+  background: linear-gradient(120deg, #102342 0%, #163879 55%, #1d47ad 100%);
+}
+.featured-motion::before {
+  inset: -40% -12% auto auto;
+  width: 68%;
+  height: 160%;
+  background: radial-gradient(ellipse at center, #82b5ff30, transparent 65%);
+  opacity: 0.75;
+  mask-image: none;
+  animation: pb-ambient 16s ease-in-out infinite alternate;
+  animation-play-state: paused;
+  z-index: -1;
+}
+.featured-motion[data-rotating="true"]::before {
+  animation-play-state: running;
+}
+@keyframes pb-ambient {
+  from {
+    transform: translate3d(-10%, -4%, 0) scale(0.92);
+  }
+  to {
+    transform: translate3d(8%, 8%, 0) scale(1.14);
+  }
+}
+.featured-motion .featured-top {
+  margin-bottom: 16px;
+}
+.featured-motion .embla {
+  padding: 5px 2px 10px;
+}
+.featured-motion .embla-track {
+  gap: 0;
+  margin-left: calc(-1 * var(--featured-gap));
+  cursor: grab;
+}
+.featured-motion .embla-track:active {
+  cursor: grabbing;
+}
+/* Padding, rather than flex gap, gives the loop a consistent seam. */
+.featured-motion .embla-slide {
+  flex: 0 0 20%;
+  padding-left: var(--featured-gap);
+  min-width: 0;
+}
+.featured-motion .game-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 13px;
+  border-color: #ffffff40;
+  box-shadow: 0 4px 12px #07172c12;
+}
+.dark .featured-motion .game-card {
+  border-color: #ffffff17;
+}
+.featured-motion .game-visual {
+  isolation: isolate;
+}
+.featured-motion .game-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.featured-motion .game-body > div:first-child > svg {
+  display: none;
+}
+.featured-motion .game-cta {
+  margin-top: auto;
+  transition:
+    color 180ms,
+    background-color 180ms;
+}
+.featured-motion .carousel-arrow {
+  min-width: 42px;
+  min-height: 42px;
+  width: 42px;
+  height: 42px;
+  border-color: #ffffff40;
+  background: #ffffff12;
+  transition:
+    background-color 180ms,
+    border-color 180ms,
+    transform 180ms var(--motion-ease);
+}
+.featured-motion .carousel-arrow svg,
+.cinematic-promo .promo-controls > button svg {
+  transition: transform 220ms var(--motion-ease);
+}
+.featured-motion .carousel-arrow:active:not(:disabled),
+.cinematic-promo .promo-controls > button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.featured-motion .carousel-arrow:disabled,
+.cinematic-promo .promo-controls > button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.featured-motion
+  :is(.carousel-arrow, .carousel-dots button, .text-link):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.featured-motion .carousel-dots {
+  gap: 2px;
+}
+.featured-motion .carousel-dots button {
+  min-width: 24px;
+  min-height: 36px;
+}
+.rotation-dot {
+  position: relative;
+  overflow: hidden;
+}
+.featured-motion .carousel-dots button[aria-current="true"] .rotation-dot {
+  width: 28px;
+}
+.featured-motion[data-rotating="true"]
+  .carousel-dots
+  button[aria-current="true"]
+  .rotation-dot {
+  background: #ffffff43;
+}
+.featured-motion .carousel-dots button[aria-current="true"] .rotation-fill,
+.cinematic-promo .promo-dots button[aria-current="true"] .rotation-fill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  animation: pb-rotation-progress var(--rotation-duration) linear both;
+}
+.featured-motion .rotation-fill {
+  background: #fff;
+}
+@keyframes pb-rotation-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.cinematic-promo {
+  --rotation-duration: 5500ms;
+  gap: 4px;
+}
+.cinematic-promo .promo-viewport {
+  border-radius: 16px;
+}
+.cinematic-promo .promo-slide .promo-banner {
+  min-height: 216px;
+  padding-block: 22px;
+  border-radius: 0;
+}
+.cinematic-promo .promo-banner::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  z-index: 0;
+  background: linear-gradient(90deg, #07182942, transparent 78%);
+  pointer-events: none;
+}
+.cinematic-promo .promo-art {
+  opacity: 0.92;
+  width: 62%;
+  transform-origin: right center;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 70%);
+}
+.cinematic-promo .promo-slide[data-active="true"] .promo-art {
+  animation: pb-banner-drift 6500ms ease-out both;
+  animation-play-state: paused;
+}
+.cinematic-promo[data-rotating="true"]
+  .promo-slide[data-active="true"]
+  .promo-art {
+  animation-play-state: running;
+}
+@keyframes pb-banner-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.045) translate3d(-1%, 0, 0);
+  }
+}
+.cinematic-promo .promo-copy {
+  width: 70%;
+}
+.cinematic-promo .promo-copy.active > * {
+  animation-name: pb-banner-reveal;
+  animation-duration: 480ms;
+}
+@keyframes pb-banner-reveal {
+  from {
+    opacity: 0.5;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.cinematic-promo .promo-copy h2,
+.cinematic-promo .promo-copy p {
+  text-shadow: 0 1px 8px #09162e36;
+}
+.cinematic-promo .promo-controls {
+  gap: 3px;
+}
+.cinematic-promo .promo-dots button {
+  min-width: 30px;
+}
+.cinematic-promo .promo-dots button[aria-current="true"] .rotation-dot {
+  width: 30px;
+}
+.cinematic-promo[data-rotating="true"]
+  .promo-dots
+  button[aria-current="true"]
+  .rotation-dot {
+  background: var(--soft-border);
+}
+.cinematic-promo .rotation-fill {
+  background: var(--link);
+}
+.promo-grid .support-banner {
+  margin-bottom: 40px;
+  border-radius: 16px;
+  transition:
+    border-color 200ms,
+    box-shadow 200ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .featured-motion .carousel-arrow:hover:not(:disabled) {
+    background: #ffffff26;
+    border-color: #ffffff75;
+  }
+  .featured-motion .carousel-arrow:first-child:hover svg,
+  .cinematic-promo .promo-controls > button:first-child:hover svg {
+    transform: translateX(-2px);
+  }
+  .featured-motion .carousel-arrow:last-child:hover svg,
+  .cinematic-promo .promo-controls > button:last-child:hover svg {
+    transform: translateX(2px);
+  }
+  .featured-motion .game-card:hover .game-cta {
+    background: var(--soft-border);
+  }
+  .promo-grid .support-banner:hover {
+    border-color: var(--soft-border);
+    box-shadow: var(--shadow);
+  }
+}
+
+/* Status remains visible even as the rotating message changes. */
+.announcement-bar {
+  gap: 10px;
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.announce-status {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.announce-separator {
+  height: 11px;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.28;
+}
+.announce-rotator {
+  display: inline-grid;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: left;
+}
+.announce-message {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-85%);
+  transition:
+    opacity 220ms,
+    transform 280ms var(--motion-ease),
+    visibility 0s 280ms;
+  text-wrap: balance;
+}
+.announce-message[data-active="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  transition: none;
+  animation: pb-message-in 370ms var(--motion-ease);
+}
+@keyframes pb-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(85%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.auto-motion-setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 0;
+  min-height: 32px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.motion-setting-state {
+  color: var(--link);
+  font-weight: 600;
+}
+.auto-motion-setting:disabled {
+  cursor: default;
+}
+.motion-switch {
+  display: inline-flex;
+  align-items: center;
+  width: 25px;
+  height: 14px;
+  border-radius: 12px;
+  padding: 2px;
+  background: var(--border);
+  color: white;
+  transition: background-color 180ms;
+}
+.motion-switch::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  border-radius: 50%;
+  transform: translateX(0);
+  transition: transform 200ms var(--motion-ease);
+}
+.auto-motion-setting[aria-checked="true"] .motion-switch {
+  background: var(--primary);
+}
+.auto-motion-setting[aria-checked="true"] .motion-switch::before {
+  transform: translateX(11px);
+}
+
+@media (max-width: 1050px) {
+  .featured-motion .embla-slide {
+    flex-basis: 25%;
+  }
+}
+@media (max-width: 767px) {
+  .featured-motion {
+    --featured-gap: 10px;
+  }
+  .featured-motion .embla-slide {
+    flex-basis: 33.333333%;
+  }
+  .featured-motion .featured-controls {
+    display: none;
+  }
+  .featured-motion .carousel-dots {
+    gap: 0;
+  }
+  .featured-motion .carousel-dots button {
+    min-width: 23px;
+    min-height: 40px;
+  }
+  .featured-motion .carousel-dots button[aria-current="true"] .rotation-dot {
+    width: 22px;
+  }
+  .featured-motion .featured-footer {
+    flex-wrap: wrap;
+    gap: 3px 10px;
+  }
+  .cinematic-promo .promo-slide .promo-banner {
+    min-height: 192px;
+    padding: 18px;
+  }
+  .promo-grid .support-banner {
+    margin-bottom: 0;
+  }
+  .announcement-bar {
+    flex-direction: column;
+    gap: 2px;
+    padding-block: 5px;
+    font-size: 10px;
+  }
+  .announce-separator {
+    display: none;
+  }
+  .announce-status {
+    flex-shrink: 1;
+  }
+  .announce-rotator {
+    text-align: center;
+  }
+}
+@media (max-width: 480px) {
+  .featured-motion .embla-slide {
+    flex-basis: 47%;
+  }
+  .featured-motion .carousel-dots button {
+    min-width: 21px;
+  }
+  .featured-motion .featured-footer .text-link {
+    font-size: 11px;
+  }
+  .featured-motion .game-body {
+    padding-inline: 5px;
+  }
+  .featured-motion .game-body > div:first-child {
+    min-height: 35px;
+  }
+  .featured-motion .game-body h3 {
+    font-size: 13px;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .cinematic-promo .promo-copy {
+    width: 80%;
+  }
+  .cinematic-promo .promo-art {
+    width: 58%;
+    opacity: 0.62;
+    mask-image: linear-gradient(90deg, transparent, #000 90%);
+  }
+  .cinematic-promo .promo-banner::after {
+    background: linear-gradient(90deg, #07182930, #07182980 66%, #07182900);
+  }
+  .footer-bottom {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .featured-motion::before,
+  .rotation-fill,
+  .announce-message,
+  .cinematic-promo .promo-art,
+  .cinematic-promo .promo-copy > * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

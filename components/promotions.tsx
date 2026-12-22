@@ -1,90 +1,32 @@
 "use client";
-import { useEffect, useState } from "react";
+
 import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { banners } from "@/lib/banners";
 import { Art } from "./art";
+import { useCarouselRotation } from "./motion/rotation";
+
 const slides = banners.filter((b) => b.enabled);
+
 export function Promotions() {
   const [ref, api] = useEmblaCarousel({
     loop: slides.length > 1,
-    duration: 32,
+    duration: 34,
     breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
   });
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [hover, setHover] = useState(false);
-  const [focus, setFocus] = useState(false);
-  const [reduced, setReduced] = useState(true);
-  const [visible, setVisible] = useState(true);
-  const [inView, setInView] = useState(false);
-  const [root, setRoot] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => {
-      setReduced(media.matches);
-      setVisible(!document.hidden);
-    };
-    sync();
-    media.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", sync);
-    return () => {
-      media.removeEventListener("change", sync);
-      document.removeEventListener("visibilitychange", sync);
-    };
-  }, []);
-  useEffect(() => {
-    if (!root) return;
-    if (!("IntersectionObserver" in window)) {
-      setInView(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.25 },
-    );
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, [root]);
-  useEffect(() => {
-    if (!api) return;
-    const sync = () => setIndex(api.selectedScrollSnap());
-    sync();
-    api.on("select", sync);
-    api.on("reInit", sync);
-    return () => {
-      api.off("select", sync);
-      api.off("reInit", sync);
-    };
-  }, [api]);
-  useEffect(() => {
-    if (
-      !api ||
-      paused ||
-      hover ||
-      focus ||
-      reduced ||
-      !visible ||
-      !inView ||
-      slides.length < 2
-    )
-      return;
-    const timer = setInterval(() => api.scrollNext(), 5000);
-    return () => clearInterval(timer);
-  }, [api, paused, hover, focus, reduced, visible, inView, index]);
+  const { selected, canPrev, canNext, running, revision, handlers } =
+    useCarouselRotation(api, 5500);
+
   if (!slides.length) return null;
+
   return (
     <section
-      ref={setRoot}
-      className="promo-carousel"
+      className="promo-carousel cinematic-promo"
       aria-label="Pilihan dan promosi PLAYBLOX"
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocusCapture={() => setFocus(true)}
-      onBlurCapture={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setFocus(false);
-      }}
+      aria-roledescription="carousel"
+      data-rotating={running}
+      {...handlers}
     >
       <div className="promo-viewport" ref={ref}>
         <div className="promo-track">
@@ -92,17 +34,20 @@ export function Promotions() {
             <div
               className="promo-slide"
               key={b.id}
-              inert={i !== index}
-              aria-hidden={i !== index}
+              data-active={i === selected}
+              inert={i !== selected}
+              aria-hidden={i !== selected}
             >
               <Link
                 href={b.href}
                 className="promo-banner"
                 style={{ backgroundColor: b.color }}
-                tabIndex={i === index ? 0 : -1}
+                tabIndex={i === selected ? 0 : -1}
               >
                 <div
-                  className={i === index ? "promo-copy active" : "promo-copy"}
+                  className={
+                    i === selected ? "promo-copy active" : "promo-copy"
+                  }
                 >
                   <span className="eyebrow light">{b.label}</span>
                   <h2>{b.title}</h2>
@@ -122,9 +67,10 @@ export function Promotions() {
           <button
             type="button"
             aria-label="Banner sebelumnya"
+            disabled={!canPrev}
             onClick={() => api?.scrollPrev()}
           >
-            <ArrowLeft size={16} />
+            <ChevronLeft size={19} />
           </button>
           <div className="promo-dots">
             {slides.map((b, i) => (
@@ -132,29 +78,27 @@ export function Promotions() {
                 type="button"
                 key={b.id}
                 aria-label={`Banner ${b.label}`}
-                aria-current={index === i ? "true" : undefined}
+                aria-current={selected === i ? "true" : undefined}
                 onClick={() => api?.scrollTo(i)}
               >
-                <span />
+                <span className="rotation-dot">
+                  {selected === i && running && (
+                    <span
+                      className="rotation-fill"
+                      key={`${selected}-${revision}`}
+                    />
+                  )}
+                </span>
               </button>
             ))}
           </div>
           <button
             type="button"
             aria-label="Banner berikutnya"
+            disabled={!canNext}
             onClick={() => api?.scrollNext()}
           >
-            <ArrowRight size={16} />
-          </button>
-          <button
-            type="button"
-            disabled={reduced}
-            aria-label={
-              paused ? "Jalankan rotasi banner" : "Jeda rotasi banner"
-            }
-            onClick={() => setPaused((v) => !v)}
-          >
-            {paused || reduced ? <Play size={15} /> : <Pause size={15} />}
+            <ChevronRight size={19} />
           </button>
         </div>
       )}

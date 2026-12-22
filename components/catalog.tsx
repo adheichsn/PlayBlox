@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import {
-  ArrowLeft,
+  ChevronLeft,
   ArrowRight,
   ArrowUpRight,
   ShoppingCart,
@@ -23,37 +23,36 @@ import {
   type Product,
 } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
+import { useCarouselRotation } from "./motion/rotation";
 import { MotionGrid, MotionTabs, notify } from "./motion/system";
 import { Art, Empty, SectionHeading } from "./ui";
 export function FeaturedGames() {
   const [ref, api] = useEmblaCarousel({
     align: "start",
-    containScroll: "trimSnaps",
+    loop: true,
     slidesToScroll: 1,
+    duration: 32,
+    inViewThreshold: 0.5,
     breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
   });
-  const [prev, setPrev] = useState(false),
-    [next, setNext] = useState(true);
-  const [selected, setSelected] = useState(0);
-  const [snaps, setSnaps] = useState<number[]>([]);
-  useEffect(() => {
-    if (!api) return;
-    const update = () => {
-      setPrev(api.canScrollPrev());
-      setNext(api.canScrollNext());
-      setSelected(api.selectedScrollSnap());
-      setSnaps(api.scrollSnapList());
-    };
-    update();
-    api.on("select", update);
-    api.on("reInit", update);
-    return () => {
-      api.off("select", update);
-      api.off("reInit", update);
-    };
-  }, [api]);
+  const {
+    selected,
+    snaps,
+    visibleSlides,
+    canPrev,
+    canNext,
+    running,
+    revision,
+    handlers,
+  } = useCarouselRotation(api, 4000);
   return (
-    <section className="featured" aria-label="Game pilihan">
+    <section
+      className="featured featured-motion"
+      aria-label="Game pilihan"
+      aria-roledescription="carousel"
+      data-rotating={running}
+      {...handlers}
+    >
       <div className="featured-top">
         <div>
           <span className="eyebrow light featured-label">
@@ -64,44 +63,64 @@ export function FeaturedGames() {
         </div>
         <div className="featured-controls">
           <button
+            type="button"
             className="carousel-arrow"
             aria-label="Game sebelumnya"
-            disabled={!prev}
+            disabled={!canPrev}
             onClick={() => api?.scrollPrev()}
           >
-            <ArrowLeft size={18} />
+            <ChevronLeft size={20} />
           </button>
           <button
+            type="button"
             className="carousel-arrow"
             aria-label="Game berikutnya"
-            disabled={!next}
+            disabled={!canNext}
             onClick={() => api?.scrollNext()}
           >
-            <ArrowRight size={18} />
+            <ChevronRight size={20} />
           </button>
         </div>
       </div>
       <div className="embla" ref={ref}>
         <div className="embla-track">
-          {games.map((g, i) => (
-            <div className="embla-slide" key={g.slug}>
-              <GameCard game={g} priority={i < 4} />
-            </div>
-          ))}
+          {games.map((g, i) => {
+            const offscreen =
+              visibleSlides !== null && !visibleSlides.includes(i);
+            return (
+              <div
+                className="embla-slide"
+                key={g.slug}
+                inert={offscreen}
+                aria-hidden={offscreen}
+              >
+                <GameCard game={g} priority={i < 4} />
+              </div>
+            );
+          })}
         </div>
       </div>
       <div className="featured-footer">
         <div className="carousel-dots" aria-label="Posisi carousel">
-          {snaps.map((_, i) => (
-            <button
-              key={i}
-              aria-label={`Ke posisi ${i + 1}`}
-              aria-current={selected === i ? "true" : undefined}
-              onClick={() => api?.scrollTo(i)}
-            >
-              <span />
-            </button>
-          ))}
+          {snaps.length > 1 &&
+            snaps.map((_, i) => (
+              <button
+                type="button"
+                key={i}
+                aria-label={`Ke game ${games[i]?.name ?? i + 1}`}
+                aria-current={selected === i ? "true" : undefined}
+                onClick={() => api?.scrollTo(i)}
+              >
+                <span className="rotation-dot">
+                  {selected === i && running && (
+                    <span
+                      className="rotation-fill"
+                      key={`${selected}-${revision}`}
+                    />
+                  )}
+                </span>
+              </button>
+            ))}
         </div>
         <Link href="/games" className="text-link">
           Semua game <ArrowUpRight size={15} />
