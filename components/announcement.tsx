@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { announcements } from "@/lib/announcements";
+
 import { useRotationGate } from "./motion/rotation";
 
-export function AnnouncementBar() {
+export function AnnouncementBar({
+  announcements,
+}: {
+  announcements: string[];
+}) {
   const [index, setIndex] = useState(0);
   const { allowed, handlers } = useRotationGate();
 
@@ -15,7 +19,7 @@ export function AnnouncementBar() {
       4500,
     );
     return () => window.clearTimeout(timer);
-  }, [allowed, index]);
+  }, [allowed, index, announcements.length]);
 
   return (
     <div
@@ -27,19 +31,23 @@ export function AnnouncementBar() {
         <span className="preview-dot" aria-hidden="true" />
         Uji coba · Pembayaran dan pengiriman belum aktif
       </span>
-      <span className="announce-separator" aria-hidden="true" />
-      <span className="announce-rotator" aria-live="off">
-        {announcements.map((message, i) => (
-          <span
-            key={message}
-            className="announce-message"
-            data-active={index === i}
-            aria-hidden={index !== i}
-          >
-            {message}
+      {!!announcements.length && (
+        <>
+          <span className="announce-separator" aria-hidden="true" />
+          <span className="announce-rotator" aria-live="off">
+            {announcements.map((message, i) => (
+              <span
+                key={i}
+                className="announce-message"
+                data-active={index % announcements.length === i}
+                aria-hidden={index % announcements.length !== i}
+              >
+                {message}
+              </span>
+            ))}
           </span>
-        ))}
-      </span>
+        </>
+      )}
     </div>
   );
 }

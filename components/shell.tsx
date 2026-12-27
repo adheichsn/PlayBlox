@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import {
   Search,
+  ShoppingCart,
   Moon,
   Sun,
   Grid2X2,
@@ -23,7 +24,8 @@ import { AnnouncementBar } from "./announcement";
 import { MotionPreferenceButton } from "./motion/rotation";
 import { CartDrawer } from "./cart-drawer";
 import { Art } from "./ui";
-import { games, products, money } from "@/lib/catalog";
+import { money } from "@/lib/catalog";
+import type { CatalogView } from "@/lib/catalog-view";
 export function Logo() {
   return (
     <Link href="/" className="brand" aria-label="PLAYBLOX beranda">
@@ -47,7 +49,24 @@ const nav = [
   { href: "/games", name: "Gamepass", Icon: Gamepad2 },
   { href: "/track", name: "Cek Pesanan", Icon: PackageSearch },
 ];
-export function Header() {
+export function Header({
+  games,
+  products,
+  skus,
+  categories,
+  announcements,
+  mode,
+  state,
+}: Pick<
+  CatalogView,
+  | "games"
+  | "products"
+  | "skus"
+  | "categories"
+  | "announcements"
+  | "mode"
+  | "state"
+>) {
   const path = usePathname(),
     router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
@@ -101,6 +120,15 @@ export function Header() {
     : [];
   const ps = term
     ? products.filter((p) => p.name.toLowerCase().includes(term)).slice(0, 4)
+    : [];
+  const rs = term
+    ? skus
+        .filter(
+          (s) =>
+            s.name.toLowerCase().includes(term) ||
+            `${s.amount} robux`.includes(term),
+        )
+        .slice(0, 3)
     : [];
   return (
     <header className="site-header">
@@ -177,8 +205,28 @@ export function Header() {
                   <ArrowUpRight size={15} />
                 </Link>
               ))}
-              {!gs.length && !ps.length && (
-                <p className="p-3 muted text-sm">Tidak ada hasil.</p>
+              {rs.map((s) => (
+                <Link
+                  key={s.id}
+                  href={
+                    "/robux?method=" + s.method + "&category=" + s.categorySlug
+                  }
+                  onClick={() => setOpen(false)}
+                >
+                  <Art src={s.art} className="search-art" />
+                  <span className="search-name">
+                    {s.name}
+                    <small>{money(s.price)}</small>
+                  </span>
+                  <ArrowUpRight size={15} />
+                </Link>
+              ))}
+              {!gs.length && !ps.length && !rs.length && (
+                <p className="p-3 muted text-sm">
+                  {state === "unavailable"
+                    ? "Katalog belum dapat dimuat."
+                    : "Tidak ada hasil."}
+                </p>
               )}
               <button className="text-link p-3" type="submit">
                 Lihat semua hasil <ArrowUpRight size={14} />
@@ -187,7 +235,13 @@ export function Header() {
           )}
         </form>
         <div className="header-actions">
-          <CartDrawer />
+          {mode === "demo" ? (
+            <CartDrawer />
+          ) : (
+            <Link href="/cart" className="icon-btn" aria-label="Keranjang">
+              <ShoppingCart size={20} />
+            </Link>
+          )}
           <button
             className="icon-btn"
             aria-label={
@@ -267,7 +321,19 @@ export function Header() {
                       <Art src="/art/robux/robux.webp" className="search-art" />
                       Top Up Robux
                     </Link>
-                    {games.map((g) => (
+                    {categories
+                      .filter((c) => c.group !== "robux")
+                      .map((c) => (
+                        <Link
+                          key={"category-" + c.slug}
+                          href={"/games?category=" + c.slug}
+                          onClick={() => setCategoriesOpen(false)}
+                        >
+                          <Grid2X2 size={20} />
+                          {c.name}
+                        </Link>
+                      ))}
+                    {games.slice(0, 12).map((g) => (
                       <Link
                         key={g.slug}
                         href={`/games/${g.slug}`}
@@ -316,7 +382,7 @@ export function Header() {
           <Link href="/help">Bantuan</Link>
         </nav>
       )}
-      <AnnouncementBar />
+      <AnnouncementBar announcements={announcements} />
     </header>
   );
 }
@@ -353,7 +419,7 @@ export function MobileNav() {
     </nav>
   );
 }
-export function Footer() {
+export function Footer({ demo }: { demo: boolean }) {
   return (
     <footer className="wrap footer">
       <div className="footer-grid">
@@ -383,13 +449,22 @@ export function Footer() {
           <Link href="/login">Akun PLAYBLOX</Link>
         </div>
       </div>
-      <div className="payment-footer">
-        <h3>
-          Rencana metode pembayaran <small>Belum aktif</small>
-        </h3>
-        <div className="payment-grid">
-          {["QRIS", "DANA", "GoPay", "OVO", "BCA", "Mandiri", "BRI", "BNI"].map(
-            (p, i) => (
+      {demo && (
+        <div className="payment-footer">
+          <h3>
+            Rencana metode pembayaran <small>Belum aktif</small>
+          </h3>
+          <div className="payment-grid">
+            {[
+              "QRIS",
+              "DANA",
+              "GoPay",
+              "OVO",
+              "BCA",
+              "Mandiri",
+              "BRI",
+              "BNI",
+            ].map((p, i) => (
               <span
                 key={p}
                 style={{
@@ -407,10 +482,10 @@ export function Footer() {
               >
                 {p}
               </span>
-            ),
-          )}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       <div className="copyright footer-bottom">
         <span>© 2026 PLAYBLOX · Digital Gaming Store</span>
         <MotionPreferenceButton />

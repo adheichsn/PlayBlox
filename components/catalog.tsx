@@ -14,19 +14,19 @@ import {
   Package,
   Filter,
 } from "lucide-react";
-import {
-  games,
-  products,
-  money,
-  gameBySlug,
-  type Game,
-  type Product,
-} from "@/lib/catalog";
+import { money } from "@/lib/catalog";
+import type {
+  ViewGame as Game,
+  ViewProduct as Product,
+  CatalogMode,
+  ViewCategory,
+  ViewSku,
+} from "@/lib/catalog-view";
 import { useCart } from "@/lib/cart";
 import { useCarouselRotation } from "./motion/rotation";
 import { MotionGrid, MotionTabs, notify } from "./motion/system";
 import { Art, Empty, SectionHeading } from "./ui";
-export function FeaturedGames() {
+export function FeaturedGames({ games }: { games: Game[] }) {
   const [ref, api] = useEmblaCarousel({
     align: "start",
     loop: true,
@@ -61,26 +61,28 @@ export function FeaturedGames() {
           <h1>Game Pilihan</h1>
           <p>Jelajahi gamepass dari game Roblox favoritmu.</p>
         </div>
-        <div className="featured-controls">
-          <button
-            type="button"
-            className="carousel-arrow"
-            aria-label="Game sebelumnya"
-            disabled={!canPrev}
-            onClick={() => api?.scrollPrev()}
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <button
-            type="button"
-            className="carousel-arrow"
-            aria-label="Game berikutnya"
-            disabled={!canNext}
-            onClick={() => api?.scrollNext()}
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
+        {snaps.length > 1 && (
+          <div className="featured-controls">
+            <button
+              type="button"
+              className="carousel-arrow"
+              aria-label="Game sebelumnya"
+              disabled={!canPrev}
+              onClick={() => api?.scrollPrev()}
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              type="button"
+              className="carousel-arrow"
+              aria-label="Game berikutnya"
+              disabled={!canNext}
+              onClick={() => api?.scrollNext()}
+            >
+              <ChevronRight size={20} />
+            </button>
+          </div>
+        )}
       </div>
       <div className="embla" ref={ref}>
         <div className="embla-track">
@@ -136,7 +138,7 @@ export function GameCard({
   game: Game;
   priority?: boolean;
 }) {
-  const count = products.filter((p) => p.game === game.slug).length;
+  const count = game.count;
   return (
     <Link
       href={"/games/" + game.slug}
@@ -160,7 +162,13 @@ export function GameCard({
     </Link>
   );
 }
-export function ProductCard({ product: p }: { product: Product }) {
+export function ProductCard({
+  product: p,
+  mode,
+}: {
+  product: Product;
+  mode: CatalogMode;
+}) {
   const add = useCart((s) => s.add);
   const [feedback, setFeedback] = useState(0);
   const added = feedback > 0;
@@ -176,7 +184,7 @@ export function ProductCard({ product: p }: { product: Product }) {
           <Art src={p.art} className="product-art" />
         </Link>
         <div className="min-w-0">
-          <p className="product-game">{gameBySlug(p.game)?.name}</p>
+          <p className="product-game">{p.gameName}</p>
           <Link href={"/products/" + p.id} className="product-name">
             {p.name}
           </Link>
@@ -188,29 +196,35 @@ export function ProductCard({ product: p }: { product: Product }) {
       </div>
       <div className="product-bottom">
         <div className="price-stack">
-          <span>Harga</span>
+          <span>
+            {mode === "supabase" && p.availability === "unavailable"
+              ? "Tidak tersedia"
+              : "Harga"}
+          </span>
           <strong>{money(p.price)}</strong>
         </div>
         <div className="flex gap-2 items-center">
-          <button
-            className={"icon-btn add-cart " + (added ? "is-added" : "")}
-            aria-label={"Tambah " + p.name + " ke keranjang"}
-            onClick={() => {
-              add({
-                id: p.id,
-                name: p.name,
-                detail: gameBySlug(p.game)?.name || p.category,
-                price: p.price,
-                art: p.art,
-              });
-              setFeedback((v) => v + 1);
-              notify("Keranjang diperbarui", `${p.name} ada di keranjangmu.`);
-            }}
-          >
-            {added ? <Check size={17} /> : <ShoppingCart size={17} />}
-          </button>
+          {mode === "demo" && (
+            <button
+              className={"icon-btn add-cart " + (added ? "is-added" : "")}
+              aria-label={"Tambah " + p.name + " ke keranjang"}
+              onClick={() => {
+                add({
+                  id: p.id,
+                  name: p.name,
+                  detail: p.gameName || p.category,
+                  price: p.price,
+                  art: p.art,
+                });
+                setFeedback((v) => v + 1);
+                notify("Keranjang diperbarui", `${p.name} ada di keranjangmu.`);
+              }}
+            >
+              {added ? <Check size={17} /> : <ShoppingCart size={17} />}
+            </button>
+          )}
           <Link href={"/products/" + p.id} className="btn primary buy-btn">
-            Beli <ArrowUpRight size={14} />
+            {mode === "demo" ? "Beli" : "Detail"} <ArrowUpRight size={14} />
           </Link>
         </div>
       </div>
@@ -220,8 +234,22 @@ export function ProductCard({ product: p }: { product: Product }) {
     </article>
   );
 }
-export function HomeProducts() {
-  const [game, setGame] = useState("fish-it");
+export function HomeProducts({
+  games,
+  products,
+  mode,
+}: {
+  games: Game[];
+  products: Product[];
+  mode: CatalogMode;
+}) {
+  const [selected, setGame] = useState(
+    mode === "demo" ? "fish-it" : games[0]?.slug,
+  );
+  const game = games.some((g) => g.slug === selected)
+    ? selected
+    : games[0]?.slug;
+  if (!game) return null;
   const list = products.filter((p) => p.game === game).slice(0, 9);
   return (
     <section className="section">
@@ -245,7 +273,7 @@ export function HomeProducts() {
       </MotionTabs>
       <MotionGrid className="product-grid">
         {list.map((p) => (
-          <ProductCard key={p.id} product={p} />
+          <ProductCard key={p.id} product={p} mode={mode} />
         ))}
       </MotionGrid>
     </section>
@@ -253,19 +281,54 @@ export function HomeProducts() {
 }
 export function GameDirectory({
   initialQuery = "",
+  initialCategory = "",
+  games,
+  products,
+  categories,
+  skus,
+  mode,
 }: {
   initialQuery?: string;
+  initialCategory?: string;
+  games: Game[];
+  products: Product[];
+  categories: ViewCategory[];
+  skus: ViewSku[];
+  mode: CatalogMode;
 }) {
+  const [filter, setFilter] = useState(initialCategory);
+  useEffect(() => setFilter(initialCategory), [initialCategory]);
+  const filteredProducts = filter
+    ? products.filter(
+        (p) =>
+          p.categorySlug === filter ||
+          (mode === "demo" &&
+            filter === "items" &&
+            p.categorySlug !== "gamepass"),
+      )
+    : products;
+  const sourceGames = filter
+    ? games.filter((g) => filteredProducts.some((p) => p.game === g.slug))
+    : games;
   const [q, setQ] = useState(initialQuery);
   useEffect(() => setQ(initialQuery), [initialQuery]);
   const term = q.trim().toLowerCase();
-  const list = games.filter(
+  const list = sourceGames.filter(
     (g) =>
       g.name.toLowerCase().includes(term) || g.tag.toLowerCase().includes(term),
   );
-  const matches = term
-    ? products.filter((p) => p.name.toLowerCase().includes(term))
-    : [];
+  const matches =
+    term || filter
+      ? filteredProducts.filter((p) => p.name.toLowerCase().includes(term))
+      : [];
+  const robuxMatches =
+    term && !filter
+      ? skus.filter(
+          (s) =>
+            s.name.toLowerCase().includes(term) ||
+            `${s.amount} robux`.includes(term),
+        )
+      : [];
   return (
     <>
       <label className="input-shell search-local">
@@ -277,6 +340,29 @@ export function GameDirectory({
           aria-label="Cari game atau produk"
         />
       </label>
+      {categories.some((c) => c.group !== "robux") && (
+        <MotionTabs className="chips mt-4" label="Kategori">
+          <button
+            className={"chip " + (!filter ? "selected" : "")}
+            aria-pressed={!filter}
+            onClick={() => setFilter("")}
+          >
+            Semua
+          </button>
+          {categories
+            .filter((c) => c.group !== "robux")
+            .map((c) => (
+              <button
+                key={c.slug}
+                className={"chip " + (filter === c.slug ? "selected" : "")}
+                aria-pressed={filter === c.slug}
+                onClick={() => setFilter(c.slug)}
+              >
+                {c.name}
+              </button>
+            ))}
+        </MotionTabs>
+      )}
       <div className="section-heading mt-5">
         <h2>{term ? "Game ditemukan" : "Semua game"}</h2>
         <span className="muted text-sm">{list.length} game</span>
@@ -289,11 +375,39 @@ export function GameDirectory({
         </MotionGrid>
       ) : (
         <Empty
-          title="Game tidak ditemukan"
-          description="Coba kata kunci lain."
+          title={games.length ? "Game tidak ditemukan" : "Belum ada game"}
+          description={
+            games.length
+              ? "Coba kata kunci lain."
+              : "Katalog game sedang disiapkan."
+          }
         />
       )}
-      {term && (
+      {!!robuxMatches.length && (
+        <section className="section">
+          <SectionHeading title="Paket Robux ditemukan" />
+          <div className="catalog-sku-grid">
+            {robuxMatches.map((s) => (
+              <Link
+                key={s.id}
+                href={
+                  "/robux?method=" + s.method + "&category=" + s.categorySlug
+                }
+                className="catalog-sku"
+              >
+                <Art src={s.art} className="search-art" />
+                <div>
+                  <strong>{s.name}</strong>
+                  <p>
+                    {s.amount} Robux · {money(s.price)}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+      {(term || filter) && (
         <section className="section">
           <SectionHeading
             title="Hasil produk"
@@ -302,7 +416,7 @@ export function GameDirectory({
           {matches.length ? (
             <MotionGrid className="product-grid">
               {matches.map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <ProductCard key={p.id} product={p} mode={mode} />
               ))}
             </MotionGrid>
           ) : (
@@ -316,7 +430,15 @@ export function GameDirectory({
     </>
   );
 }
-export function GameProducts({ game }: { game: string }) {
+export function GameProducts({
+  game,
+  products,
+  mode,
+}: {
+  game: string;
+  products: Product[];
+  mode: CatalogMode;
+}) {
   const [category, setCategory] = useState("Semua"),
     [q, setQ] = useState(""),
     [sort, setSort] = useState("default");
@@ -383,13 +505,19 @@ export function GameProducts({ game }: { game: string }) {
       {list.length ? (
         <MotionGrid className="product-grid">
           {list.map((p) => (
-            <ProductCard product={p} key={p.id} />
+            <ProductCard product={p} key={p.id} mode={mode} />
           ))}
         </MotionGrid>
       ) : (
         <Empty
-          title="Produk tidak ditemukan"
-          description="Ubah kategori atau kata kunci pencarian."
+          title={
+            source.length ? "Produk tidak ditemukan" : "Produk sedang disiapkan"
+          }
+          description={
+            source.length
+              ? "Ubah kategori atau kata kunci pencarian."
+              : "Belum ada produk yang dipublikasikan untuk game ini."
+          }
         />
       )}
     </>

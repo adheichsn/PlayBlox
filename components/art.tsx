@@ -16,7 +16,7 @@ function Asset({
   sizes: string;
 }) {
   const [failed, setFailed] = useState(false);
-  return failed ? (
+  return failed || !src ? (
     <span
       className="art-fallback"
       role={alt ? "img" : undefined}

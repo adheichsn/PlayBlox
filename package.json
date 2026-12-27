@@ -1,6 +1,6 @@
 {
   "name": "playblox",
-  "version": "1.2.0-alpha.1",
+  "version": "1.2.0-alpha.2",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test:catalog": "node --test tests/catalog-regression.test.cjs",
     "test:foundation": "node --test tests/foundation-db.test.mjs tests/check-catalog-db.test.mjs",
-    "check:db": "node --env-file=.env.local scripts/check-catalog-db.mjs"
+    "check:db": "node --env-file=.env.local scripts/check-catalog-db.mjs",
+    "test:storefront": "node --test tests/storefront.test.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

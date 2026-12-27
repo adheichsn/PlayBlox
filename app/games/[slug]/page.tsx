@@ -1,17 +1,18 @@
 import { notFound } from "next/navigation";
-import { games, gameBySlug } from "@/lib/catalog";
+import { getCatalog } from "@/lib/server/catalog";
+import { CatalogStatus } from "@/components/catalog-status";
 import { Art, Breadcrumb, FAQ, SectionHeading } from "@/components/ui";
 import { GameProducts } from "@/components/catalog";
-export function generateStaticParams() {
-  return games.map((g) => ({ slug: g.slug }));
-}
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return { title: gameBySlug(slug)?.name || "Game" };
+  return {
+    title:
+      (await getCatalog()).games.find((g) => g.slug === slug)?.name || "Game",
+  };
 }
 export default async function Page({
   params,
@@ -19,7 +20,14 @@ export default async function Page({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const game = gameBySlug(slug);
+  const { games, products, mode, state } = await getCatalog();
+  if (state === "unavailable")
+    return (
+      <div className="wrap inner-page">
+        <CatalogStatus unavailable />
+      </div>
+    );
+  const game = games.find((g) => g.slug === slug);
   if (!game) notFound();
   return (
     <>
@@ -39,18 +47,23 @@ export default async function Page({
         </div>
       </div>
       <div className="wrap inner-page">
-        <GameProducts game={game.slug} />
+        <GameProducts game={game.slug} products={products} mode={mode} />
         <section className="section">
           <SectionHeading title={"Tentang " + game.name} />
           <p className="muted text-sm leading-relaxed">
-            {game.description} Harga masih bersifat ilustratif. Pembayaran dan
-            pengiriman belum aktif.
+            {game.description}{" "}
+            {mode === "demo" ? "Harga masih bersifat ilustratif. " : ""}
+            Pembayaran dan pengiriman belum aktif.
           </p>
           <h3 className="font-semibold mt-5 mb-2">Cara belanja</h3>
           <ol className="list-decimal ml-5 text-sm muted space-y-2">
             <li>Pilih produk dari katalog.</li>
             <li>Periksa informasi produk dan akun penerima.</li>
-            <li>Tambahkan ke keranjang atau lanjut ke checkout uji coba.</li>
+            <li>
+              {mode === "demo"
+                ? "Tambahkan ke keranjang atau lanjut ke checkout uji coba."
+                : "Tunggu hingga layanan transaksi dibuka."}
+            </li>
           </ol>
         </section>
         <section className="section">
@@ -59,7 +72,10 @@ export default async function Page({
             items={[
               {
                 q: "Apakah harga ini sudah final?",
-                a: "Belum. Semua harga pada versi ini merupakan data ilustrasi.",
+                a:
+                  mode === "demo"
+                    ? "Belum. Semua harga pada versi ini merupakan data ilustrasi."
+                    : "Harga ditampilkan dari katalog. Pembelian belum aktif.",
               },
               {
                 q: "Apakah pengiriman membutuhkan password?",
@@ -67,7 +83,10 @@ export default async function Page({
               },
               {
                 q: "Bagaimana cara melacak pesanan?",
-                a: "Gunakan halaman Cek Pesanan untuk mencoba alur tracking demo.",
+                a:
+                  mode === "demo"
+                    ? "Gunakan halaman Cek Pesanan untuk mencoba alur tracking demo."
+                    : "Pelacakan pesanan akan tersedia setelah layanan dibuka.",
               },
             ]}
           />

@@ -3,6 +3,7 @@ import { DM_Sans, Outfit } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { Header, Footer, MobileNav } from "@/components/shell";
 import "./globals.css";
+import { getCatalog } from "@/lib/server/catalog";
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-dm-sans",
@@ -22,19 +23,35 @@ export const metadata: Metadata = {
   description:
     "Jelajahi katalog Robux dan gamepass Roblox di PLAYBLOX. Katalog sedang dalam tahap uji coba.",
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { games, products, skus, categories, announcements, mode, state } =
+    await getCatalog();
   return (
     <html lang="id" suppressHydrationWarning>
       <body className={`${dmSans.variable} ${outfit.variable}`}>
-        <Providers>
+        <Providers demo={mode === "demo"}>
           <a className="skip-link" href="#main">
             Lewati ke konten
           </a>
-          <Header />
+          <Header
+            {...{
+              games,
+              products,
+              skus,
+              categories,
+              announcements,
+              mode,
+              state,
+            }}
+          />
           <main id="main" tabIndex={-1}>
             {children}
           </main>
-          <Footer />
+          <Footer demo={mode === "demo"} />
           <MobileNav />
         </Providers>
       </body>

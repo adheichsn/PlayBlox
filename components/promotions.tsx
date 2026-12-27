@@ -3,13 +3,11 @@
 import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
-import { banners } from "@/lib/banners";
+import type { ViewBanner } from "@/lib/catalog-view";
 import { Art } from "./art";
 import { useCarouselRotation } from "./motion/rotation";
 
-const slides = banners.filter((b) => b.enabled);
-
-export function Promotions() {
+export function Promotions({ slides }: { slides: ViewBanner[] }) {
   const [ref, api] = useEmblaCarousel({
     loop: slides.length > 1,
     duration: 34,

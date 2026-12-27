@@ -1,3 +1,5 @@
+import { getCatalogMode } from "@/lib/server/catalog";
+import { FeatureUnavailable } from "@/components/catalog-status";
 import { Tracking } from "@/components/transactions";
 import { Breadcrumb } from "@/components/ui";
 export const metadata = { title: "Cek Pesanan" };
@@ -14,7 +16,11 @@ export default async function Page({
       <p className="muted mb-5">
         Pantau informasi pembayaran dan progres pengiriman.
       </p>
-      <Tracking initialId={typeof id === "string" ? id : ""} />
+      {getCatalogMode() === "demo" ? (
+        <Tracking initialId={typeof id === "string" ? id : ""} />
+      ) : (
+        <FeatureUnavailable title="Cek pesanan" />
+      )}
     </div>
   );
 }

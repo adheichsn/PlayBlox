@@ -1,7 +1,9 @@
+import { getCatalogMode } from "@/lib/server/catalog";
 import { Breadcrumb, FAQ, SectionHeading } from "@/components/ui";
 import Link from "next/link";
 export const metadata = { title: "Pusat Bantuan" };
 export default function Page() {
+  const demo = getCatalogMode() === "demo";
   return (
     <div className="wrap inner-page">
       <Breadcrumb items={[{ label: "Pusat Bantuan" }]} />
@@ -23,18 +25,27 @@ export default function Page() {
             </Link>
             .
           </li>
-          <li>
-            Tambahkan produk ke keranjang dan isi username contoh bila
-            diperlukan.
-          </li>
-          <li>Simulasikan checkout tanpa pembayaran.</li>
-          <li>
-            Lihat status pesanan di halaman{" "}
-            <Link href="/track" className="text-link inline">
-              Cek Pesanan
-            </Link>
-            .
-          </li>
+          {demo ? (
+            <>
+              <li>
+                Tambahkan produk ke keranjang dan isi username contoh bila
+                diperlukan.
+              </li>
+              <li>Simulasikan checkout tanpa pembayaran.</li>
+              <li>
+                Lihat status pesanan di halaman{" "}
+                <Link href="/track" className="text-link inline">
+                  Cek Pesanan
+                </Link>
+                .
+              </li>
+            </>
+          ) : (
+            <li>
+              Periksa detail dan harga produk. Tunggu informasi pembukaan
+              layanan transaksi.
+            </li>
+          )}
         </ol>
       </section>
       <section className="section">
@@ -58,17 +69,19 @@ export default function Page() {
       <section className="panel section" id="privasi">
         <h2>Privasi</h2>
         <p className="muted text-sm mt-2">
-          Keranjang, preferensi tema dan pesanan simulasi disimpan di
-          penyimpanan browser lokal. Gunakan data contoh dan jangan memasukkan
-          kredensial nyata. Form akun tidak mengirim data ke server.
+          {demo
+            ? "Keranjang, preferensi tema dan pesanan simulasi disimpan di penyimpanan browser lokal. Gunakan data contoh dan jangan memasukkan kredensial nyata. Form akun tidak mengirim data ke server."
+            : "Katalog hanya untuk dilihat. Preferensi tema dan animasi disimpan di browser. Belum ada pengumpulan informasi akun dan pesanan."}
         </p>
       </section>
       <section className="panel section" id="ketentuan">
         <h2>Ketentuan</h2>
         <p className="muted text-sm mt-2">
-          Harga dan produk merupakan ilustrasi. Tidak ada pembayaran,
-          pengiriman, refund, atau penjualan nyata. Ketentuan produksi akan
-          disusun sebelum peluncuran.
+          {demo
+            ? "Harga dan produk merupakan ilustrasi. "
+            : "Produk dan harga ditampilkan dari katalog publik. "}
+          Tidak ada pembayaran, pengiriman, refund, atau penjualan nyata.
+          Ketentuan produksi akan disusun sebelum peluncuran.
         </p>
       </section>
     </div>

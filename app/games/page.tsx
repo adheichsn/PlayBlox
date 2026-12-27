@@ -1,12 +1,15 @@
 import { GameDirectory } from "@/components/catalog";
 import { Breadcrumb } from "@/components/ui";
+import { getCatalog } from "@/lib/server/catalog";
+import { CatalogStatus } from "@/components/catalog-status";
 export const metadata = { title: "Katalog game" };
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; category?: string }>;
 }) {
-  const { q } = await searchParams;
+  const { q, category } = await searchParams;
+  const { games, products, categories, skus, mode, state } = await getCatalog();
   return (
     <div className="wrap inner-page">
       <Breadcrumb items={[{ label: "Katalog game" }]} />
@@ -14,7 +17,25 @@ export default async function Page({
       <p className="muted mb-5">
         Temukan gamepass, boost, crate, dan item pilihan.
       </p>
-      <GameDirectory initialQuery={typeof q === "string" ? q : ""} />
+      {state === "unavailable" ? (
+        <CatalogStatus unavailable />
+      ) : !games.length && !skus.length ? (
+        <CatalogStatus
+          title="Belum ada game"
+          description="Katalog game sedang disiapkan. Kunjungi kembali nanti."
+        />
+      ) : (
+        <GameDirectory
+          {...{ games, products, categories, skus, mode }}
+          initialCategory={
+            typeof category === "string" &&
+            categories.some((c) => c.slug === category && c.group !== "robux")
+              ? category
+              : ""
+          }
+          initialQuery={typeof q === "string" ? q : ""}
+        />
+      )}
     </div>
   );
 }

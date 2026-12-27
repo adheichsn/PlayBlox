@@ -1,20 +1,22 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { products, gameBySlug, money } from "@/lib/catalog";
+import { money } from "@/lib/catalog";
+import { getCatalog } from "@/lib/server/catalog";
+import { CatalogStatus } from "@/components/catalog-status";
 import { Art, Breadcrumb, DemoNote, SectionHeading } from "@/components/ui";
 import { ProductPurchase } from "@/components/purchase";
 import { MotionGrid } from "@/components/motion/system";
 import { ProductCard } from "@/components/catalog";
-export function generateStaticParams() {
-  return products.map((p) => ({ id: p.id }));
-}
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return { title: products.find((p) => p.id === id)?.name || "Produk" };
+  return {
+    title:
+      (await getCatalog()).products.find((p) => p.id === id)?.name || "Produk",
+  };
 }
 export default async function Page({
   params,
@@ -22,9 +24,19 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const { games, products, mode, state } = await getCatalog();
+  if (state === "unavailable")
+    return (
+      <div className="wrap inner-page">
+        <CatalogStatus unavailable />
+      </div>
+    );
   const p = products.find((x) => x.id === id);
   if (!p) notFound();
-  const game = gameBySlug(p.game);
+  const game = games.find((g) => g.slug === p.game);
+  const related = products
+    .filter((x) => x.game === p.game && x.id !== p.id)
+    .slice(0, 6);
   return (
     <div className="wrap inner-page">
       <Breadcrumb
@@ -45,7 +57,16 @@ export default async function Page({
               <h1 className="page-title mt-2">{p.name}</h1>
               <span className="category-tag">{p.category}</span>
               <div className="detail-price">{money(p.price)}</div>
-              <p className="muted text-sm">Harga ilustrasi · Produk digital</p>
+              <p className="muted text-sm">
+                {mode === "demo"
+                  ? "Harga ilustrasi · Produk digital"
+                  : "Produk digital · " +
+                    (p.availability === "available"
+                      ? "Tersedia di katalog"
+                      : p.availability === "preview"
+                        ? "Pratinjau produk"
+                        : "Tidak tersedia")}
+              </p>
             </div>
           </div>
           <hr className="rule" />
@@ -55,19 +76,31 @@ export default async function Page({
             <DemoNote />
           </div>
         </div>
-        <ProductPurchase product={p} />
+        {mode === "demo" ? (
+          <ProductPurchase product={p} />
+        ) : (
+          <div className="panel">
+            <h2>Informasi pembelian</h2>
+            <p className="muted my-3">
+              Checkout, pembayaran, dan pengiriman belum diaktifkan. Harga di
+              atas berasal dari katalog.
+            </p>
+            <Link href={"/games/" + p.game} className="btn primary">
+              Kembali ke katalog
+            </Link>
+          </div>
+        )}
       </div>
-      <section className="section">
-        <SectionHeading title="Produk terkait" href={"/games/" + p.game} />
-        <MotionGrid className="product-grid">
-          {products
-            .filter((x) => x.game === p.game && x.id !== p.id)
-            .slice(0, 6)
-            .map((x) => (
-              <ProductCard key={x.id} product={x} />
+      {!!related.length && (
+        <section className="section">
+          <SectionHeading title="Produk terkait" href={"/games/" + p.game} />
+          <MotionGrid className="product-grid">
+            {related.map((x) => (
+              <ProductCard key={x.id} product={x} mode={mode} />
             ))}
-        </MotionGrid>
-      </section>
+          </MotionGrid>
+        </section>
+      )}
     </div>
   );
 }
