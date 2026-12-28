@@ -278,3 +278,16 @@ test("transport error or malformed/truncated response fails closed", async () =>
       quoteCart(config, [item], mock(populated(), override).fetcher),
     );
 });
+
+test("V1.3D.1 public cart quote denies fixed and custom Robux without affecting game items", async () => {
+  const q = await quoteCart(
+    config,
+    [item, fixed, custom],
+    mock(populated()).fetcher,
+    true,
+  );
+  assert.equal(q.lines[0].status, "ready");
+  assert.equal(q.lines[1].status, "unavailable");
+  assert.equal(q.lines[2].status, "unavailable");
+  assert.equal(q.subtotal, null);
+});

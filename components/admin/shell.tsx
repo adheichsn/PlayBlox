@@ -24,7 +24,6 @@ import { AdminBrand } from "./brand";
 import { AdminThemeToggle } from "./theme";
 import { logoutAdmin } from "@/app/admin/actions";
 
-const catalog = [{ label: "Robux", Icon: Coins }];
 const content = [
   { label: "Banner", Icon: Images },
   { label: "Pengumuman", Icon: Bell },
@@ -35,7 +34,7 @@ const business = [
   { label: "Pelanggan", Icon: UsersRound },
 ];
 
-function FutureNav({ title, items }: { title: string; items: typeof catalog }) {
+function FutureNav({ title, items }: { title: string; items: typeof content }) {
   return (
     <div className="ad-nav-group">
       <p className="ad-nav-label">{title}</p>
@@ -54,6 +53,7 @@ const available = [
   { label: "Games", href: "/admin/games", Icon: Gamepad2 },
   { label: "Kategori", href: "/admin/categories", Icon: Tags },
   { label: "Produk & Gamepass", href: "/admin/products", Icon: Package },
+  { label: "Robux", href: "/admin/robux", Icon: Coins },
 ];
 
 function SidebarContent({
@@ -108,17 +108,6 @@ function SidebarContent({
               <span>{label}</span>
               {active(href) && <ChevronRight size={16} />}
             </Link>
-          ))}
-          {catalog.map(({ label, Icon }) => (
-            <div
-              className="ad-nav-unavailable"
-              key={label}
-              title="Belum tersedia"
-            >
-              <Icon size={18} />
-              <span>{label}</span>
-              <LockKeyhole size={13} aria-label="Belum tersedia" />
-            </div>
           ))}
         </div>
         <FutureNav title="Konten toko" items={content} />

@@ -73,7 +73,7 @@ export async function POST(request: Request) {
       checkedAt: new Date().toISOString(),
     });
   try {
-    return reply(await quoteCart(getConfig(process.env), lines));
+    return reply(await quoteCart(getConfig(process.env), lines, fetch, true));
   } catch {
     console.warn("[PLAYBLOX] Fresh cart validation unavailable.");
     return reply({ error: "validation_unavailable" }, 503);

@@ -64,6 +64,7 @@ export async function quoteCart(
   config: Config,
   lines: CartIntent[],
   fetcher: typeof fetch = fetch,
+  robuxPreviewOnly = false,
 ): Promise<CartQuote> {
   const signal = AbortSignal.timeout(6000);
   const products = await byId(
@@ -149,6 +150,11 @@ export async function quoteCart(
       };
     };
     if (line.kind === "custom") {
+      if (robuxPreviewOnly)
+        return unavailable(
+          line.amount.toLocaleString("id-ID") + " Robux",
+          "Robux masih dalam mode pratinjau.",
+        );
       const method = catalog.methods.find((m) => m.id === line.methodId);
       const price = method ? quoteCustom(method, line.amount) : null;
       const name = line.amount.toLocaleString("id-ID") + " Robux";
@@ -191,6 +197,8 @@ export async function quoteCart(
             item.art,
           );
     if (sku) {
+      if (robuxPreviewOnly)
+        return unavailable(sku.name, "Robux masih dalam mode pratinjau.");
       const detail =
         (catalog.methods.find((m) => m.code === sku.method)?.name ?? "") +
         " · " +
