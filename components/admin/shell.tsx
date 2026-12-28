@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef } from "react";
+import { usePathname } from "next/navigation";
 import {
   ArrowUpRight,
   Bell,
@@ -24,8 +25,6 @@ import { AdminThemeToggle } from "./theme";
 import { logoutAdmin } from "@/app/admin/actions";
 
 const catalog = [
-  { label: "Games", Icon: Gamepad2 },
-  { label: "Kategori", Icon: Tags },
   { label: "Produk & Gamepass", Icon: Package },
   { label: "Robux", Icon: Coins },
 ];
@@ -54,6 +53,11 @@ function FutureNav({ title, items }: { title: string; items: typeof catalog }) {
   );
 }
 
+const available = [
+  { label: "Games", href: "/admin/games", Icon: Gamepad2 },
+  { label: "Kategori", href: "/admin/categories", Icon: Tags },
+];
+
 function SidebarContent({
   email,
   close,
@@ -61,6 +65,8 @@ function SidebarContent({
   email: string;
   close?: () => void;
 }) {
+  const path = usePathname();
+  const active = (href: string) => path === href;
   return (
     <>
       <div className="ad-side-brand">
@@ -81,16 +87,42 @@ function SidebarContent({
           <p className="ad-nav-label">Workspace</p>
           <Link
             href="/admin"
-            className="ad-nav-active"
-            aria-current="page"
+            className={active("/admin") ? "ad-nav-active" : "ad-nav-link"}
+            aria-current={active("/admin") ? "page" : undefined}
             onClick={close}
           >
             <LayoutDashboard size={19} />
             <span>Ringkasan</span>
-            <ChevronRight size={16} />
+            {active("/admin") && <ChevronRight size={16} />}
           </Link>
         </div>
-        <FutureNav title="Katalog" items={catalog} />
+        <div className="ad-nav-group">
+          <p className="ad-nav-label">Katalog</p>
+          {available.map(({ label, href, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className={active(href) ? "ad-nav-active" : "ad-nav-link"}
+              aria-current={active(href) ? "page" : undefined}
+              onClick={close}
+            >
+              <Icon size={18} />
+              <span>{label}</span>
+              {active(href) && <ChevronRight size={16} />}
+            </Link>
+          ))}
+          {catalog.map(({ label, Icon }) => (
+            <div
+              className="ad-nav-unavailable"
+              key={label}
+              title="Belum tersedia"
+            >
+              <Icon size={18} />
+              <span>{label}</span>
+              <LockKeyhole size={13} aria-label="Belum tersedia" />
+            </div>
+          ))}
+        </div>
         <FutureNav title="Konten toko" items={content} />
         <FutureNav title="Operasional" items={business} />
       </nav>
@@ -129,6 +161,9 @@ export function AdminShell({
   email: string;
   children: React.ReactNode;
 }) {
+  const path = usePathname();
+  const current =
+    available.find((item) => item.href === path)?.label ?? "Ringkasan";
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
   return (
@@ -163,7 +198,7 @@ export function AdminShell({
               <Menu size={21} />
             </button>
             <span className="ad-breadcrumb">
-              Admin <ChevronRight size={15} /> <strong>Ringkasan</strong>
+              Admin <ChevronRight size={15} /> <strong>{current}</strong>
             </span>
           </div>
           <div className="ad-topbar-end">

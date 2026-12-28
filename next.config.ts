@@ -5,6 +5,7 @@ const host = projectHost(process.env.SUPABASE_URL);
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   images: {
     localPatterns: [{ pathname: "/art/**", search: "" }],
     remotePatterns: host

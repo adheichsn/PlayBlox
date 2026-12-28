@@ -1,6 +1,6 @@
 {
   "name": "playblox",
-  "version": "1.3.0-alpha.1",
+  "version": "1.3.0-alpha.2",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
@@ -16,7 +16,8 @@
     "test:storefront": "node --test tests/storefront.test.cjs",
     "test:commerce": "node --test tests/commerce.test.cjs tests/media-policy.test.mjs",
     "setup:admin-layout": "node scripts/organize-storefront.mjs",
-    "test:admin": "node --test tests/admin-foundation.test.mjs tests/admin-layout.test.mjs"
+    "test:admin": "node --test tests/admin-foundation.test.mjs tests/admin-layout.test.mjs",
+    "test:admin-catalog": "node --test tests/admin-catalog.test.mjs tests/admin-catalog-input.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -27,7 +28,8 @@
     "next-themes": "^0.4.6",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "zustand": "^5.0.3"
+    "zustand": "^5.0.3",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",
