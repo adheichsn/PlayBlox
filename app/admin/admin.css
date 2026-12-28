@@ -1891,3 +1891,203 @@
     grid-column: 1/-1;
   }
 }
+
+/* V1.3C — Product management extends the existing admin design system. */
+.ad-product-prereq {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  border: 1px solid var(--ad-border);
+  border-radius: 15px;
+  background: var(--ad-panel);
+  margin: 0 0 18px;
+}
+.ad-product-prereq > svg {
+  flex: none;
+  color: var(--ad-blue);
+}
+.ad-product-prereq > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.ad-product-prereq strong {
+  font-size: 14px;
+}
+.ad-product-prereq p {
+  font-size: 12px;
+  color: var(--ad-sub);
+  margin-top: 3px;
+}
+.ad-prereq-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ad-product-filters {
+  flex-wrap: wrap;
+}
+.ad-product-filters .ad-search-input {
+  min-width: 180px;
+  flex: 1 1 180px;
+}
+.ad-product-filters .ad-filter-select {
+  min-width: 110px;
+  max-width: 180px;
+}
+.ad-product-filters .ad-filter-select select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.ad-product-table td:first-child {
+  max-width: 270px;
+}
+.ad-product-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+.ad-product-cell strong {
+  font-weight: 600;
+}
+.ad-product-cell :is(s, small) {
+  color: var(--ad-sub);
+  font-size: 11px;
+}
+.ad-product-price {
+  white-space: nowrap;
+}
+.ad-product-featured {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ad-blue);
+  font-size: 11px;
+  font-weight: 600;
+}
+.ad-catalog-name .ad-product-mobile-stock {
+  display: none;
+}
+.ad-product-dialog {
+  width: min(760px, calc(100vw - 34px));
+}
+.ad-product-dialog .ad-product-art {
+  aspect-ratio: 1;
+  width: 100px;
+}
+.ad-form-section {
+  font-size: 14px;
+  font-weight: 700;
+  padding-top: 12px;
+  border-top: 1px solid var(--ad-border);
+  margin-top: 4px;
+}
+.ad-form-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ad-sub);
+}
+.ad-featured-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--ad-border);
+  border-radius: 10px;
+  padding: 12px;
+  align-self: start;
+  margin-top: 20px;
+  cursor: pointer;
+}
+.ad-featured-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--ad-blue);
+  flex: none;
+}
+.ad-featured-check strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+.ad-featured-check small {
+  display: block;
+  color: var(--ad-sub);
+  font-size: 11px;
+  margin-top: 4px;
+}
+@media (max-width: 1080px) {
+  .ad-product-stock-col,
+  .ad-view-product {
+    display: none !important;
+  }
+  .ad-product-table .ad-catalog-name .ad-product-mobile-stock {
+    display: block;
+  }
+}
+@media (max-width: 640px) {
+  .ad-product-prereq {
+    flex-wrap: wrap;
+  }
+  .ad-prereq-links {
+    width: 100%;
+  }
+  .ad-product-filters .ad-search-input {
+    flex-basis: 100%;
+  }
+  .ad-product-filters .ad-filter-select {
+    flex: 1 1 42%;
+    max-width: none;
+  }
+  .ad-product-table,
+  .ad-product-table tbody,
+  .ad-product-table tr,
+  .ad-product-table td {
+    display: block;
+    width: 100%;
+  }
+  .ad-product-table thead,
+  .ad-product-table .ad-col-detail {
+    display: none;
+  }
+  .ad-product-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--ad-border);
+  }
+  .ad-product-table tbody tr:last-child {
+    border: 0;
+  }
+  .ad-product-table :is(td, td:first-child, td:last-child) {
+    padding: 5px 0;
+    max-width: none;
+    border: 0;
+  }
+  .ad-product-table td:nth-child(3) {
+    text-align: right;
+  }
+  .ad-product-table td:nth-child(3) .ad-product-cell {
+    align-items: flex-end;
+  }
+  .ad-product-table td:last-child {
+    grid-column: 2;
+  }
+  .ad-product-table .ad-row-actions {
+    justify-content: flex-end;
+  }
+  .ad-product-dialog {
+    width: calc(100vw - 18px);
+  }
+  .ad-product-dialog .ad-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ad-product-dialog .ad-featured-check {
+    margin-top: 0;
+  }
+}

@@ -24,10 +24,7 @@ import { AdminBrand } from "./brand";
 import { AdminThemeToggle } from "./theme";
 import { logoutAdmin } from "@/app/admin/actions";
 
-const catalog = [
-  { label: "Produk & Gamepass", Icon: Package },
-  { label: "Robux", Icon: Coins },
-];
+const catalog = [{ label: "Robux", Icon: Coins }];
 const content = [
   { label: "Banner", Icon: Images },
   { label: "Pengumuman", Icon: Bell },
@@ -56,6 +53,7 @@ function FutureNav({ title, items }: { title: string; items: typeof catalog }) {
 const available = [
   { label: "Games", href: "/admin/games", Icon: Gamepad2 },
   { label: "Kategori", href: "/admin/categories", Icon: Tags },
+  { label: "Produk & Gamepass", href: "/admin/products", Icon: Package },
 ];
 
 function SidebarContent({

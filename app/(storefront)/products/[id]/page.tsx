@@ -57,6 +57,11 @@ export default async function Page({
               </Link>
               <h1 className="page-title mt-2">{p.name}</h1>
               <span className="category-tag">{p.category}</span>
+              {mode === "supabase" && p.compareAtPrice != null && (
+                <s className="product-original-price">
+                  {money(p.compareAtPrice)}
+                </s>
+              )}
               <div className="detail-price">{money(p.price)}</div>
               <p className="muted text-sm">
                 {mode === "demo"
@@ -66,7 +71,9 @@ export default async function Page({
                       ? "Tersedia di katalog"
                       : p.availability === "preview"
                         ? "Pratinjau produk"
-                        : "Tidak tersedia")}
+                        : p.stockQuantity === 0
+                          ? "Stok habis"
+                          : "Tidak tersedia")}
               </p>
             </div>
           </div>

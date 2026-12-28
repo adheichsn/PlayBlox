@@ -72,10 +72,26 @@ export function AddCatalogCart({
     busy.current = true;
     setPending(true);
     try {
-      const q = await validateCart([intent], AbortSignal.timeout(9000));
+      const existing = useCatalogCart
+        .getState()
+        .lines.find((entry) => lineKey(entry) === lineKey(intent));
+      const quantity = intent.quantity + (existing?.quantity ?? 0);
+      if (quantity > MAX_CART_QUANTITY) {
+        notify("Jumlah maksimal", "Maksimal 99 unit per produk.");
+        return;
+      }
+      const q = await validateCart(
+        [{ ...intent, quantity }],
+        AbortSignal.timeout(9000),
+      );
       const line = q.lines[0];
       if (!line || line.status !== "ready") {
-        notify("Belum tersedia", "Produk atau nominal sudah tidak tersedia.");
+        notify(
+          "Belum tersedia",
+          line?.status === "unavailable"
+            ? line.reason
+            : "Produk atau nominal sudah tidak tersedia.",
+        );
         return;
       }
       if (!useCatalogCart.getState().add(intent)) {

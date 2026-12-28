@@ -96,6 +96,12 @@ export function validate(table: CatalogTable, row: unknown) {
     if (
       !integer(r.price_idr) ||
       Number(r.price_idr) <= 0 ||
+      (r.compare_at_price_idr != null &&
+        (!integer(r.compare_at_price_idr) ||
+          Number(r.compare_at_price_idr) <= Number(r.price_idr))) ||
+      (r.stock_quantity != null &&
+        (!integer(r.stock_quantity) || Number(r.stock_quantity) < 0)) ||
+      (r.is_featured !== undefined && typeof r.is_featured !== "boolean") ||
       !oneOf(r.availability, ["preview", "available", "unavailable"]) ||
       !(
         (r.kind === "game_item" && string(r.game_id)) ||

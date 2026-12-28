@@ -70,6 +70,9 @@ type ProductBase = BaseRow &
     name: string;
     description: string;
     price_idr: number;
+    compare_at_price_idr?: number | null;
+    stock_quantity?: number | null;
+    is_featured?: boolean;
     availability: Availability;
   };
 

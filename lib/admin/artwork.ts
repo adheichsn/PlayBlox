@@ -4,7 +4,10 @@ import { IMAGE_TYPES, InputError, UPLOAD_MAX_BYTES } from "./catalog-input";
 
 // Decode the actual raster rather than trusting an extension/client MIME.
 // Re-encoding strips metadata, fixes EXIF orientation and caps public artwork.
-export async function normalizeArtwork(file: File) {
+export async function normalizeArtwork(
+  file: File,
+  folder: "games" | "products" = "games",
+) {
   if (
     !IMAGE_TYPES.includes(file.type) ||
     file.size <= 0 ||
@@ -37,7 +40,7 @@ export async function normalizeArtwork(file: File) {
       .toBuffer();
     if (buffer.length > UPLOAD_MAX_BYTES)
       throw new InputError("Gambar hasil kompresi terlalu besar.");
-    return { buffer, path: "games/" + randomUUID() + ".webp" };
+    return { buffer, path: folder + "/" + randomUUID() + ".webp" };
   } catch (error) {
     if (error instanceof InputError) throw error;
     throw new InputError(

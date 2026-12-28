@@ -163,6 +163,19 @@ export async function quoteCart(
     }
     const item = catalog.products.find((p) => p.id === line.productId);
     const sku = catalog.skus.find((p) => p.id === line.productId);
+    if (
+      item &&
+      item.stockQuantity != null &&
+      line.quantity > item.stockQuantity
+    )
+      return unavailable(
+        item.name,
+        item.stockQuantity === 0
+          ? "Stok habis."
+          : "Jumlah melebihi stok yang tersedia.",
+        item.gameName,
+        item.art,
+      );
     if (item)
       return item.availability === "available"
         ? ready(

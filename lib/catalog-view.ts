@@ -13,6 +13,9 @@ export type ViewProduct = Product & {
   gameName: string;
   categorySlug: string;
   availability: Availability;
+  compareAtPrice?: number | null;
+  stockQuantity?: number | null;
+  featured?: boolean;
 };
 export type ViewCategory = {
   slug: string;
@@ -143,7 +146,13 @@ export function mapCatalog(
         price: p.price_idr,
         art: resolveArt(p, origin),
         description: p.description,
-        availability: p.availability,
+        availability:
+          p.stock_quantity === 0 && p.availability === "available"
+            ? "unavailable"
+            : p.availability,
+        compareAtPrice: p.compare_at_price_idr ?? null,
+        stockQuantity: p.stock_quantity ?? null,
+        featured: p.is_featured === true,
       });
       counts.set(game.slug, (counts.get(game.slug) || 0) + 1);
     } else {

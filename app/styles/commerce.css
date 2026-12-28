@@ -415,3 +415,12 @@
 .auth-form .page-title {
   font-size: 23px;
 }
+
+.product-original-price {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: line-through;
+}

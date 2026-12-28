@@ -49,7 +49,7 @@ export function slugify(value: string) {
 const slugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export class InputError extends Error {}
-function field(
+export function field(
   form: FormData,
   key: string,
   max: number,
@@ -66,7 +66,12 @@ function field(
     throw new InputError(`${label} tidak valid (maks. ${max} karakter).`);
   return value.trim();
 }
-function order(form: FormData, key: string, label: string, optional = false) {
+export function order(
+  form: FormData,
+  key: string,
+  label: string,
+  optional = false,
+) {
   const value = field(form, key, 10, label, optional);
   if (!value && optional) return null;
   if (!/^\d+$/.test(value) || Number(value) > 2147483647)

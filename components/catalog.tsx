@@ -199,11 +199,16 @@ export function ProductCard({
         <div className="price-stack">
           <span>
             {mode === "supabase" && p.availability === "unavailable"
-              ? "Tidak tersedia"
+              ? p.stockQuantity === 0
+                ? "Stok habis"
+                : "Tidak tersedia"
               : mode === "supabase" && p.availability === "preview"
                 ? "Pratinjau"
                 : "Harga"}
           </span>
+          {mode === "supabase" && p.compareAtPrice != null && (
+            <s className="product-original-price">{money(p.compareAtPrice)}</s>
+          )}
           <strong>{money(p.price)}</strong>
         </div>
         <div className="flex gap-2 items-center">
@@ -265,7 +270,10 @@ export function HomeProducts({
     ? selected
     : games[0]?.slug;
   if (!game) return null;
-  const list = products.filter((p) => p.game === game).slice(0, 9);
+  const list = products
+    .filter((p) => p.game === game)
+    .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)))
+    .slice(0, 9);
   return (
     <section className="section">
       <SectionHeading
@@ -286,11 +294,18 @@ export function HomeProducts({
           </button>
         ))}
       </MotionTabs>
-      <MotionGrid className="product-grid">
-        {list.map((p) => (
-          <ProductCard key={p.id} product={p} mode={mode} />
-        ))}
-      </MotionGrid>
+      {list.length ? (
+        <MotionGrid className="product-grid">
+          {list.map((p) => (
+            <ProductCard key={p.id} product={p} mode={mode} />
+          ))}
+        </MotionGrid>
+      ) : (
+        <Empty
+          title="Belum ada produk"
+          description="Katalog game ini sedang disiapkan."
+        />
+      )}
     </section>
   );
 }
