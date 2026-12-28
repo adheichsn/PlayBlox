@@ -106,3 +106,60 @@ test("overview parser fails closed on missing, negative, or contradictory data",
   ])
     assert.equal(parseOverview(invalid), null);
 });
+
+test("root layout owns document only; storefront chrome is mounted exactly once by the storefront group", async () => {
+  async function inspect(relative) {
+    const source = ts.createSourceFile(
+      relative,
+      await readFile(path.join(root, relative), "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
+    );
+    const tags = [];
+    const imports = [];
+    function visit(node) {
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        tags.push(node.tagName.getText(source));
+      }
+      if (
+        ts.isImportDeclaration(node) &&
+        ts.isStringLiteral(node.moduleSpecifier)
+      ) {
+        imports.push(node.moduleSpecifier.text);
+      }
+      ts.forEachChild(node, visit);
+    }
+    visit(source);
+    return { tags, imports };
+  }
+
+  const document = await inspect("app/layout.tsx");
+  const storefront = await inspect("app/(storefront)/layout.tsx");
+  const admin = await inspect("app/admin/layout.tsx");
+  for (const tag of ["html", "body"]) {
+    assert.equal(document.tags.filter((name) => name === tag).length, 1);
+    assert.ok(!storefront.tags.includes(tag));
+    assert.ok(!admin.tags.includes(tag));
+  }
+  for (const tag of ["Providers", "Header", "Footer", "MobileNav", "main"]) {
+    assert.ok(
+      !document.tags.includes(tag),
+      `Root layout must not render ${tag}`,
+    );
+    assert.equal(storefront.tags.filter((name) => name === tag).length, 1);
+    assert.ok(!admin.tags.includes(tag));
+  }
+  for (const module of [
+    "@/components/providers",
+    "@/components/shell",
+    "@/lib/server/catalog",
+  ]) {
+    assert.ok(
+      !document.imports.includes(module),
+      `Root layout must not import ${module}`,
+    );
+    assert.ok(!admin.imports.includes(module));
+  }
+  assert.equal(admin.tags.filter((name) => name === "AdminTheme").length, 1);
+});
