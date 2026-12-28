@@ -23,6 +23,7 @@ import type {
   ViewSku,
 } from "@/lib/catalog-view";
 import { useCart } from "@/lib/cart";
+import { AddCatalogCart } from "./catalog-cart";
 import { useCarouselRotation } from "./motion/rotation";
 import { MotionGrid, MotionTabs, notify } from "./motion/system";
 import { Art, Empty, SectionHeading } from "./ui";
@@ -199,7 +200,9 @@ export function ProductCard({
           <span>
             {mode === "supabase" && p.availability === "unavailable"
               ? "Tidak tersedia"
-              : "Harga"}
+              : mode === "supabase" && p.availability === "preview"
+                ? "Pratinjau"
+                : "Harga"}
           </span>
           <strong>{money(p.price)}</strong>
         </div>
@@ -222,6 +225,18 @@ export function ProductCard({
             >
               {added ? <Check size={17} /> : <ShoppingCart size={17} />}
             </button>
+          )}
+          {mode === "supabase" && p.availability === "available" && (
+            <AddCatalogCart
+              compact
+              name={p.name}
+              intent={{
+                kind: "product",
+                productId: p.id,
+                quantity: 1,
+                seenPrice: p.price,
+              }}
+            />
           )}
           <Link href={"/products/" + p.id} className="btn primary buy-btn">
             {mode === "demo" ? "Beli" : "Detail"} <ArrowUpRight size={14} />

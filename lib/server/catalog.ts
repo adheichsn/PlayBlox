@@ -34,6 +34,7 @@ function demo(): CatalogView {
     ],
     methods: [
       {
+        id: "username",
         code: "username",
         name: "Via Username",
         description: "Pilih nominal",
@@ -43,6 +44,7 @@ function demo(): CatalogView {
         custom: null,
       },
       {
+        id: "hemat",
         code: "hemat",
         name: "Paket Hemat",
         description: "Pilih nominal",
@@ -52,6 +54,7 @@ function demo(): CatalogView {
         custom: null,
       },
       {
+        id: "voucher",
         code: "voucher",
         name: "Gift Card",
         description: "Voucher digital",

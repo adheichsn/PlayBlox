@@ -5,7 +5,6 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import {
   Search,
-  ShoppingCart,
   Moon,
   Sun,
   Grid2X2,
@@ -23,6 +22,7 @@ import {
 import { AnnouncementBar } from "./announcement";
 import { MotionPreferenceButton } from "./motion/rotation";
 import { CartDrawer } from "./cart-drawer";
+import { CatalogCartDrawer } from "./catalog-cart";
 import { Art } from "./ui";
 import { money } from "@/lib/catalog";
 import type { CatalogView } from "@/lib/catalog-view";
@@ -235,13 +235,7 @@ export function Header({
           )}
         </form>
         <div className="header-actions">
-          {mode === "demo" ? (
-            <CartDrawer />
-          ) : (
-            <Link href="/cart" className="icon-btn" aria-label="Keranjang">
-              <ShoppingCart size={20} />
-            </Link>
-          )}
+          {mode === "demo" ? <CartDrawer /> : <CatalogCartDrawer />}
           <button
             className="icon-btn"
             aria-label={

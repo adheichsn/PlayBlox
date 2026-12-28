@@ -42,8 +42,8 @@ export default function Page() {
             </>
           ) : (
             <li>
-              Periksa detail dan harga produk. Tunggu informasi pembukaan
-              layanan transaksi.
+              Tambahkan produk yang tersedia ke keranjang dan periksa harga
+              terbaru. Tunggu informasi pembukaan layanan transaksi.
             </li>
           )}
         </ol>
@@ -71,7 +71,7 @@ export default function Page() {
         <p className="muted text-sm mt-2">
           {demo
             ? "Keranjang, preferensi tema dan pesanan simulasi disimpan di penyimpanan browser lokal. Gunakan data contoh dan jangan memasukkan kredensial nyata. Form akun tidak mengirim data ke server."
-            : "Katalog hanya untuk dilihat. Preferensi tema dan animasi disimpan di browser. Belum ada pengumpulan informasi akun dan pesanan."}
+            : "Keranjang, preferensi tema dan animasi disimpan di browser. Server hanya memeriksa referensi produk, nominal, jumlah, dan harga yang sebelumnya ditampilkan. Belum ada pengumpulan informasi akun, penerima, atau pesanan."}
         </p>
       </section>
       <section className="panel section" id="ketentuan">

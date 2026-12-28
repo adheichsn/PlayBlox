@@ -1,4 +1,5 @@
 import type { Game, Product } from "./catalog";
+import { resolveArt } from "./media";
 import type {
   Availability,
   CatalogRows,
@@ -19,6 +20,7 @@ export type ViewCategory = {
   group: StorefrontGroup;
 };
 export type ViewMethod = {
+  id: string;
   code: string;
   name: string;
   description: string;
@@ -76,16 +78,6 @@ export function emptyCatalog(
     announcements: [],
   };
 }
-function localArt(r: { art_source: string; art_path: string | null }) {
-  // Storage delivery belongs to V1.2C. No arbitrary URL or traversal.
-  const path = r.art_path;
-  return r.art_source === "local" &&
-    path &&
-    /^\/?art\/(?:[\w-]+\/)*[\w.-]+\.(?:webp|png|jpe?g|avif|gif)$/i.test(path) &&
-    !path.includes("..")
-    ? "/" + path.replace(/^\//, "")
-    : "";
-}
 const published = <
   T extends { is_published: boolean; sort_order: number; id: string },
 >(
@@ -100,7 +92,11 @@ const active = (
 ) =>
   (r.starts_at === null || Date.parse(r.starts_at) <= now) &&
   (r.ends_at === null || Date.parse(r.ends_at) > now);
-export function mapCatalog(rows: RowSet, now = Date.now()): CatalogView {
+export function mapCatalog(
+  rows: RowSet,
+  now = Date.now(),
+  origin?: string,
+): CatalogView {
   const result = emptyCatalog("supabase");
   const games = published(rows.playblox_games);
   const categories = published(rows.playblox_catalog_categories);
@@ -114,6 +110,7 @@ export function mapCatalog(rows: RowSet, now = Date.now()): CatalogView {
     group: r.storefront_group,
   }));
   result.methods = methods.map((r) => ({
+    id: r.id,
     code: r.code,
     name: r.name,
     description: r.description,
@@ -144,7 +141,7 @@ export function mapCatalog(rows: RowSet, now = Date.now()): CatalogView {
         category: category.name,
         categorySlug: category.slug,
         price: p.price_idr,
-        art: localArt(p),
+        art: resolveArt(p, origin),
         description: p.description,
         availability: p.availability,
       });
@@ -160,7 +157,7 @@ export function mapCatalog(rows: RowSet, now = Date.now()): CatalogView {
         amount: p.robux_amount,
         price: p.price_idr,
         availability: p.availability,
-        art: localArt(p),
+        art: resolveArt(p, origin),
       });
     }
   }
@@ -169,7 +166,7 @@ export function mapCatalog(rows: RowSet, now = Date.now()): CatalogView {
     name: r.name,
     tag: r.genre,
     description: r.description,
-    art: localArt(r),
+    art: resolveArt(r, origin),
     featuredRank: r.featured_rank,
     count: counts.get(r.slug) || 0,
   }));
@@ -186,7 +183,7 @@ export function mapCatalog(rows: RowSet, now = Date.now()): CatalogView {
           description: r.description,
           cta: r.cta,
           href: game ? "/games/" + game.slug : "/robux",
-          art: localArt(r),
+          art: resolveArt(r, origin),
           color: /^#[0-9a-f]{6}$/i.test(r.background_color)
             ? r.background_color
             : "#17376c",

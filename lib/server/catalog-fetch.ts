@@ -43,7 +43,7 @@ const textFields: Record<CatalogTable, string[]> = {
   ],
   playblox_announcements: ["slug", "message"],
 };
-function validate(table: CatalogTable, row: unknown) {
+export function validate(table: CatalogTable, row: unknown) {
   if (!row || typeof row !== "object") throw new Error("CATALOG_ROW");
   const r = row as Record<string, unknown>;
   const integer = (v: unknown) =>
@@ -187,5 +187,9 @@ export async function fetchCatalog(
       return [table, rows] as const;
     }),
   );
-  return mapCatalog(Object.fromEntries(entries) as RowSet);
+  return mapCatalog(
+    Object.fromEntries(entries) as RowSet,
+    Date.now(),
+    config.origin,
+  );
 }

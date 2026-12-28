@@ -31,7 +31,6 @@ function Asset({
       alt={alt}
       fill
       sizes={sizes}
-      unoptimized
       priority={priority}
       onLoad={(event) => {
         if (
@@ -59,11 +58,18 @@ export function Art({
   className?: string;
   priority?: boolean;
 }) {
-  const sizes = className.includes("promo")
-    ? "(max-width: 767px) 50vw, 480px"
-    : className.includes("guide")
-      ? "(max-width: 767px) 50vw, 420px"
-      : "(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 260px";
+  const sizes =
+    className.includes("detail") || className.includes("catalog-cover")
+      ? "(max-width: 640px) 90vw, 360px"
+      : className.includes("drawer") ||
+          className.includes("search") ||
+          className.includes("cart-art")
+        ? "96px"
+        : className.includes("promo")
+          ? "(max-width: 767px) 50vw, 480px"
+          : className.includes("guide")
+            ? "(max-width: 767px) 50vw, 420px"
+            : "(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 260px";
   return (
     <span className={"art " + className}>
       <Asset key={src} src={src} alt={alt} priority={priority} sizes={sizes} />

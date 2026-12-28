@@ -11,6 +11,7 @@ import {
 } from "@/lib/catalog-view";
 import { Art, DemoNote, Empty } from "./ui";
 import { MotionTabs } from "./motion/system";
+import { AddCatalogCart } from "./catalog-cart";
 
 export function CatalogRobux({
   methods,
@@ -107,6 +108,20 @@ export function CatalogRobux({
                       ? "Pratinjau"
                       : "Tidak tersedia"}
                 </span>
+                {s.availability === "available" && (
+                  <div className="mt-2">
+                    <AddCatalogCart
+                      compact
+                      name={s.name}
+                      intent={{
+                        kind: "product",
+                        productId: s.id,
+                        quantity: 1,
+                        seenPrice: s.price,
+                      }}
+                    />
+                  </div>
+                )}
               </div>
             </article>
           ))}
@@ -144,14 +159,29 @@ export function CatalogRobux({
                   ? "Nominal belum sesuai batas atau kelipatan."
                   : "Masukkan nominal untuk melihat estimasi."}
             </p>
+            {price !== null && (
+              <div className="mt-3">
+                <AddCatalogCart
+                  key={method.id + ":" + raw}
+                  name={raw + " Robux"}
+                  intent={{
+                    kind: "custom",
+                    methodId: method.id,
+                    amount: Number(raw),
+                    quantity: 1,
+                    seenPrice: price,
+                  }}
+                />
+              </div>
+            )}
           </div>
         )}
       </section>
       <aside className="panel">
         <h2>Informasi layanan</h2>
         <p className="muted text-sm my-3">
-          Nominal dan harga mengikuti data yang dipublikasikan. Pembelian,
-          pembayaran, dan pengiriman belum dibuka.
+          Simpan paket yang tersedia di keranjang. Harga diperiksa ulang dari
+          katalog. Checkout, pembayaran, dan pengiriman belum dibuka.
         </p>
         <DemoNote>Jangan bagikan password, cookie, atau OTP Roblox.</DemoNote>
         <Link href="/help" className="text-link mt-4">

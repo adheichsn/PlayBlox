@@ -7,6 +7,7 @@ import { Art, Breadcrumb, DemoNote, SectionHeading } from "@/components/ui";
 import { ProductPurchase } from "@/components/purchase";
 import { MotionGrid } from "@/components/motion/system";
 import { ProductCard } from "@/components/catalog";
+import { AddCatalogCart } from "@/components/catalog-cart";
 export async function generateMetadata({
   params,
 }: {
@@ -85,7 +86,21 @@ export default async function Page({
               Checkout, pembayaran, dan pengiriman belum diaktifkan. Harga di
               atas berasal dari katalog.
             </p>
-            <Link href={"/games/" + p.game} className="btn primary">
+            {p.availability === "available" && (
+              <AddCatalogCart
+                name={p.name}
+                intent={{
+                  kind: "product",
+                  productId: p.id,
+                  quantity: 1,
+                  seenPrice: p.price,
+                }}
+              />
+            )}
+            <Link
+              href={"/games/" + p.game}
+              className="btn secondary w-full mt-3"
+            >
               Kembali ke katalog
             </Link>
           </div>
