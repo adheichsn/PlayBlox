@@ -1,0 +1,182 @@
+"use client";
+import Link from "next/link";
+import { useRef } from "react";
+import {
+  ArrowUpRight,
+  Bell,
+  ChevronRight,
+  Coins,
+  Gamepad2,
+  Images,
+  LayoutDashboard,
+  LockKeyhole,
+  LogOut,
+  Menu,
+  Package,
+  ShoppingBag,
+  Tags,
+  UsersRound,
+  WalletCards,
+  X,
+} from "lucide-react";
+import { AdminBrand } from "./brand";
+import { AdminThemeToggle } from "./theme";
+import { logoutAdmin } from "@/app/admin/actions";
+
+const catalog = [
+  { label: "Games", Icon: Gamepad2 },
+  { label: "Kategori", Icon: Tags },
+  { label: "Produk & Gamepass", Icon: Package },
+  { label: "Robux", Icon: Coins },
+];
+const content = [
+  { label: "Banner", Icon: Images },
+  { label: "Pengumuman", Icon: Bell },
+];
+const business = [
+  { label: "Pesanan", Icon: ShoppingBag },
+  { label: "Pembayaran", Icon: WalletCards },
+  { label: "Pelanggan", Icon: UsersRound },
+];
+
+function FutureNav({ title, items }: { title: string; items: typeof catalog }) {
+  return (
+    <div className="ad-nav-group">
+      <p className="ad-nav-label">{title}</p>
+      {items.map(({ label, Icon }) => (
+        <div className="ad-nav-unavailable" key={label} title="Belum tersedia">
+          <Icon size={18} />
+          <span>{label}</span>
+          <LockKeyhole size={13} aria-label="Belum tersedia" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SidebarContent({
+  email,
+  close,
+}: {
+  email: string;
+  close?: () => void;
+}) {
+  return (
+    <>
+      <div className="ad-side-brand">
+        <AdminBrand />
+        {close && (
+          <button
+            type="button"
+            className="ad-icon-button"
+            aria-label="Tutup menu"
+            onClick={close}
+          >
+            <X size={20} />
+          </button>
+        )}
+      </div>
+      <nav className="ad-nav" aria-label="Navigasi admin">
+        <div className="ad-nav-group">
+          <p className="ad-nav-label">Workspace</p>
+          <Link
+            href="/admin"
+            className="ad-nav-active"
+            aria-current="page"
+            onClick={close}
+          >
+            <LayoutDashboard size={19} />
+            <span>Ringkasan</span>
+            <ChevronRight size={16} />
+          </Link>
+        </div>
+        <FutureNav title="Katalog" items={catalog} />
+        <FutureNav title="Konten toko" items={content} />
+        <FutureNav title="Operasional" items={business} />
+      </nav>
+      <div className="ad-sidebar-end">
+        <Link className="ad-store-link" href="/">
+          <ArrowUpRight size={18} /> Lihat storefront
+        </Link>
+        <div className="ad-owner">
+          <span className="ad-avatar">
+            {email.charAt(0).toUpperCase() || "P"}
+          </span>
+          <div className="ad-owner-info">
+            <strong>Owner</strong>
+            <small title={email}>{email}</small>
+          </div>
+          <form action={logoutAdmin}>
+            <button
+              type="submit"
+              className="ad-icon-button ad-logout"
+              title="Keluar"
+              aria-label="Keluar dari admin"
+            >
+              <LogOut size={18} />
+            </button>
+          </form>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function AdminShell({
+  email,
+  children,
+}: {
+  email: string;
+  children: React.ReactNode;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = () => dialog.current?.close();
+  return (
+    <div className="ad ad-shell">
+      <a href="#admin-main" className="ad-skip">
+        Lewati ke konten
+      </a>
+      <aside className="ad-sidebar">
+        <SidebarContent email={email} />
+      </aside>
+      <dialog
+        ref={dialog}
+        className="ad-drawer"
+        aria-label="Menu admin"
+        onClick={(event) => {
+          if (event.target === dialog.current) close();
+        }}
+      >
+        <div className="ad-drawer-inner">
+          <SidebarContent email={email} close={close} />
+        </div>
+      </dialog>
+      <div className="ad-workspace">
+        <header className="ad-topbar">
+          <div className="ad-topbar-start">
+            <button
+              className="ad-icon-button ad-menu-button"
+              type="button"
+              aria-label="Buka menu admin"
+              onClick={() => dialog.current?.showModal()}
+            >
+              <Menu size={21} />
+            </button>
+            <span className="ad-breadcrumb">
+              Admin <ChevronRight size={15} /> <strong>Ringkasan</strong>
+            </span>
+          </div>
+          <div className="ad-topbar-end">
+            <span className="ad-access-pill">
+              <span /> Owner
+            </span>
+            <AdminThemeToggle />
+          </div>
+        </header>
+        <main id="admin-main" tabIndex={-1} className="ad-main">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
