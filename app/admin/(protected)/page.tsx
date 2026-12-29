@@ -253,8 +253,8 @@ export default async function AdminDashboard() {
         </section>
       )}
       <p className="ad-endnote">
-        <LockNotice /> Pesanan, pembayaran, dan akun pelanggan belum aktif pada
-        tahap ini.
+        <LockNotice /> Pesanan sungguhan, pembayaran, dan pengiriman belum
+        aktif. Kelola pesanan simulasi dari menu Pesanan.
       </p>
     </>
   );

@@ -1,6 +1,7 @@
 import { Providers } from "@/components/providers";
 import { Header, Footer, MobileNav } from "@/components/shell";
 import { getCatalog } from "@/lib/server/catalog";
+import { hasCustomerSessionHint } from "@/lib/customer/session";
 
 export default async function StorefrontLayout({
   children,
@@ -9,12 +10,14 @@ export default async function StorefrontLayout({
 }) {
   const { games, products, skus, categories, announcements, mode, state } =
     await getCatalog();
+  const customerHint = await hasCustomerSessionHint();
   return (
     <Providers demo={mode === "demo"}>
       <a className="skip-link" href="#main">
         Lewati ke konten
       </a>
       <Header
+        customerHint={customerHint}
         {...{
           games,
           products,
@@ -29,7 +32,7 @@ export default async function StorefrontLayout({
         {children}
       </main>
       <Footer demo={mode === "demo"} />
-      <MobileNav />
+      <MobileNav customerHint={customerHint} />
     </Providers>
   );
 }

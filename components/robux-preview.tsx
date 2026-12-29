@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useRotationGate } from "./motion/rotation";
 import Link from "next/link";
 import {
+  ArrowRight,
   ArrowDown,
   ArrowUpRight,
   CheckCircle2,
@@ -387,6 +388,9 @@ export function RobuxPreview({
           <button type="button" className="rb-primary rb-disabled" disabled>
             <LockKeyhole size={17} /> Pembelian belum aktif
           </button>
+          <Link href="/checkout" className="text-link rb-contact-preview">
+            Pratinjau informasi kontak <ArrowRight size={15} />
+          </Link>
           <p className="rb-summary-note">
             <ShieldCheck size={16} /> Tidak ada pembayaran yang diproses dalam
             mode ini.

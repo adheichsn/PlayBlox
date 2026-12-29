@@ -414,9 +414,14 @@ export function CatalogCartContent({
           Lihat keranjang <ArrowRight size={16} />
         </Link>
       ) : (
-        <Link href="/games" className="btn secondary w-full">
-          Lanjut belanja <ArrowRight size={16} />
-        </Link>
+        <>
+          <Link href="/checkout" className="btn secondary w-full">
+            Pratinjau checkout <ArrowRight size={16} />
+          </Link>
+          <Link href="/games" className="btn secondary w-full">
+            Lanjut belanja
+          </Link>
+        </>
       )}
       <DemoNote>
         Checkout, pembayaran, dan pengiriman belum aktif. Keranjang tidak

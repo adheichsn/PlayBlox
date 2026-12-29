@@ -57,6 +57,7 @@ export function Header({
   announcements,
   mode,
   state,
+  customerHint = false,
 }: Pick<
   CatalogView,
   | "games"
@@ -66,7 +67,7 @@ export function Header({
   | "announcements"
   | "mode"
   | "state"
->) {
+> & { customerHint?: boolean }) {
   const path = usePathname(),
     router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
@@ -258,8 +259,11 @@ export function Header({
               )}
             </span>
           </button>
-          <Link href="/login" className="btn primary login-link">
-            Masuk
+          <Link
+            href={customerHint ? "/account" : "/login"}
+            className="btn primary login-link"
+          >
+            {customerHint ? "Akun saya" : "Masuk"}
           </Link>
           <button
             className="icon-btn mobile-menu"
@@ -372,7 +376,9 @@ export function Header({
               {x.name}
             </Link>
           ))}
-          <Link href="/login">Masuk</Link>
+          <Link href={customerHint ? "/account" : "/login"}>
+            {customerHint ? "Akun saya" : "Masuk"}
+          </Link>
           <Link href="/help">Bantuan</Link>
         </nav>
       )}
@@ -380,14 +386,22 @@ export function Header({
     </header>
   );
 }
-export function MobileNav() {
+export function MobileNav({
+  customerHint = false,
+}: {
+  customerHint?: boolean;
+}) {
   const path = usePathname();
   const links = [
     { href: "/", name: "Beranda", Icon: House },
     { href: "/games", name: "Gamepass", Icon: Gamepad2 },
     { href: "/robux", name: "Robux", Icon: Coins },
     { href: "/track", name: "Pesanan", Icon: PackageSearch },
-    { href: "/login", name: "Akun", Icon: UserRound },
+    {
+      href: customerHint ? "/account" : "/login",
+      name: "Akun",
+      Icon: UserRound,
+    },
   ];
   return (
     <nav className="bottom-nav" aria-label="Navigasi mobile">
@@ -440,7 +454,7 @@ export function Footer({ demo }: { demo: boolean }) {
           <h3>Informasi</h3>
           <Link href="/help#privasi">Privasi</Link>
           <Link href="/help#ketentuan">Ketentuan</Link>
-          <Link href="/login">Akun PLAYBLOX</Link>
+          <Link href="/account">Akun PLAYBLOX</Link>
         </div>
       </div>
       {demo && (

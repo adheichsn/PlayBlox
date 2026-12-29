@@ -1,6 +1,6 @@
 {
   "name": "playblox",
-  "version": "1.3.0-alpha.5",
+  "version": "1.3.0-alpha.6",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
@@ -20,7 +20,8 @@
     "test:admin-catalog": "node --test tests/admin-catalog.test.mjs tests/admin-catalog-input.test.mjs",
     "test:admin-products": "node --test tests/admin-products.test.mjs tests/admin-product-input.test.mjs tests/product-commerce.test.cjs",
     "test:admin-robux": "node --test tests/admin-robux.test.mjs tests/roblox-profile.test.mjs",
-    "test:robux-orders": "node --test tests/robux-orders.test.mjs tests/robux-order-input.test.mjs"
+    "test:robux-orders": "node --test tests/robux-orders.test.mjs tests/robux-order-input.test.mjs",
+    "test:customer": "node --test tests/customer-foundation.test.mjs tests/customer-input.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

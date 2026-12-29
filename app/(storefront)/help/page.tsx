@@ -60,6 +60,10 @@ export default function Page() {
               a: "Tidak. Jangan memberikan password, cookie sesi, OTP, atau backup code.",
             },
             {
+              q: "Apakah wajib membuat akun PLAYBLOX?",
+              a: "Tidak. Guest dapat berbelanja tanpa mendaftar saat layanan dibuka. Nomor WhatsApp wajib saat checkout; email checkout opsional. Akun customer menggunakan email untuk verifikasi.",
+            },
+            {
               q: "Bagaimana menghubungi admin?",
               a: "Kontak support resmi belum dikonfigurasi pada versi ini.",
             },
@@ -71,7 +75,7 @@ export default function Page() {
         <p className="muted text-sm mt-2">
           {demo
             ? "Keranjang, preferensi tema dan pesanan simulasi disimpan di penyimpanan browser lokal. Gunakan data contoh dan jangan memasukkan kredensial nyata. Form akun tidak mengirim data ke server."
-            : "Keranjang, preferensi tema dan animasi disimpan di browser. Server hanya memeriksa referensi produk, nominal, jumlah, dan harga yang sebelumnya ditampilkan. Belum ada pengumpulan informasi akun, penerima, atau pesanan."}
+            : "Keranjang, tema, dan preferensi animasi disimpan di browser. Jika akun diaktifkan, Supabase Auth mengelola email dan sesi akun; nomor WhatsApp yang sengaja disimpan di profil bersifat privat dan dapat dihapus. Pratinjau checkout hanya memeriksa format kontak tanpa menyimpannya. Pembayaran dan pesanan customer belum aktif."}
         </p>
       </section>
       <section className="panel section" id="ketentuan">

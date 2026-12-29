@@ -70,8 +70,8 @@ export function FeatureUnavailable({ title }: { title: string }) {
       <div>
         <h2>{title} belum tersedia</h2>
         <p>
-          Layanan transaksi dan akun pelanggan masih dalam tahap persiapan. Kamu
-          bisa melihat katalog yang sudah dipublikasikan.
+          Layanan transaksi masih dalam tahap persiapan. Kamu bisa melihat
+          katalog yang sudah dipublikasikan.
         </p>
         <Link href="/games" className="btn primary mt-4">
           Jelajahi katalog <ArrowRight size={16} />

@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient, isAdminCookie } from "@/lib/admin/client";
+import {
+  createCustomerClient,
+  isCustomerCookie,
+  isCustomerSessionCookie,
+} from "@/lib/customer/client";
+import { isCustomerAuthEnabled } from "@/lib/customer/config";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -12,12 +18,22 @@ export async function middleware(request: NextRequest) {
     }
   >();
   const authHeaders = new Headers();
+  // Each namespace is refreshed independently, and only on session-aware routes.
+  const admin =
+    request.nextUrl.pathname === "/admin" ||
+    request.nextUrl.pathname.startsWith("/admin/");
+  const matches = admin ? isAdminCookie : isCustomerCookie;
+  const hasSession = admin ? isAdminCookie : isCustomerSessionCookie;
+  const createClient = admin ? createAdminClient : createCustomerClient;
   // Login without an existing session needs no middleware Auth request.
-  if (request.cookies.getAll().some(({ name }) => isAdminCookie(name))) {
+  if (
+    (admin || isCustomerAuthEnabled()) &&
+    request.cookies.getAll().some(({ name }) => hasSession(name))
+  ) {
     try {
-      const client = createAdminClient({
+      const client = createClient({
         getAll: () =>
-          request.cookies.getAll().filter(({ name }) => isAdminCookie(name)),
+          request.cookies.getAll().filter(({ name }) => matches(name)),
         setAll: (changes, headers) => {
           for (const item of changes) {
             request.cookies.set(item.name, item.value);
@@ -46,4 +62,13 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*"], runtime: "nodejs" };
+export const config = {
+  matcher: [
+    "/admin/:path*",
+    "/account/:path*",
+    "/login",
+    "/register",
+    "/checkout",
+  ],
+  runtime: "nodejs",
+};
