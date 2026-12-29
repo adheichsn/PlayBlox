@@ -365,3 +365,107 @@
     animation: none;
   }
 }
+
+/* V1.3D.4: checkout and tracking, shared surface and dark tokens. */
+.trial-lines {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.trial-lines li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding: 0 0 12px;
+}
+.trial-lines li > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.trial-lines li > strong {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.trial-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.trial-total strong {
+  font-family: var(--font-outfit), sans-serif;
+  color: var(--link);
+  font-size: 24px;
+}
+.trial-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.trial-confirm input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #2458df;
+}
+.trial-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  min-width: 0;
+}
+.trial-copy code {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--subtle);
+  border-radius: 8px;
+  padding: 10px;
+}
+.trial-copy .btn {
+  flex: none;
+  min-height: 40px;
+}
+.trial-meta {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.trial-meta > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.trial-history {
+  display: grid;
+  gap: 10px;
+}
+.trial-history article {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: grid;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+/* Show the verified estimate before the submit form on narrow screens. */
+@media (max-width: 760px) {
+  .trial-checkout-grid > aside {
+    grid-row: 1;
+    position: static;
+  }
+}

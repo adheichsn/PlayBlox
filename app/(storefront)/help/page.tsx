@@ -43,7 +43,8 @@ export default function Page() {
           ) : (
             <li>
               Tambahkan produk yang tersedia ke keranjang dan periksa harga
-              terbaru. Tunggu informasi pembukaan layanan transaksi.
+              terbaru. Tester dengan kode akses dari owner dapat membuat dan
+              melacak draf invoice. Transaksi asli belum dibuka.
             </li>
           )}
         </ol>
@@ -75,7 +76,7 @@ export default function Page() {
         <p className="muted text-sm mt-2">
           {demo
             ? "Keranjang, preferensi tema dan pesanan simulasi disimpan di penyimpanan browser lokal. Gunakan data contoh dan jangan memasukkan kredensial nyata. Form akun tidak mengirim data ke server."
-            : "Keranjang, tema, dan preferensi animasi disimpan di browser. Jika akun diaktifkan, Supabase Auth mengelola email dan sesi akun; nomor WhatsApp yang sengaja disimpan di profil bersifat privat dan dapat dihapus. Pratinjau checkout hanya memeriksa format kontak tanpa menyimpannya. Pembayaran dan pesanan customer belum aktif."}
+            : "Keranjang, tema, dan preferensi animasi disimpan di browser. Jika akun diaktifkan, Supabase Auth mengelola email dan sesi akun; nomor WhatsApp yang sengaja disimpan di profil bersifat privat dan dapat dihapus. Draf checkout uji menyimpan username uji, WhatsApp wajib, email opsional, dan pilihan produk di database privat. Draf hanya untuk tester; gunakan data sintetis. Guest melacak draf dengan nomor invoice dan kunci privat; owner dapat membaca kontak uji dan membersihkan draf kedaluwarsa setelah 24 jam. Pembayaran dan pengiriman belum aktif."}
         </p>
       </section>
       <section className="panel section" id="ketentuan">

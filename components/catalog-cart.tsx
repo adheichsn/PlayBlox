@@ -416,7 +416,7 @@ export function CatalogCartContent({
       ) : (
         <>
           <Link href="/checkout" className="btn secondary w-full">
-            Pratinjau checkout <ArrowRight size={16} />
+            Coba checkout <ArrowRight size={16} />
           </Link>
           <Link href="/games" className="btn secondary w-full">
             Lanjut belanja
@@ -424,8 +424,8 @@ export function CatalogCartContent({
         </>
       )}
       <DemoNote>
-        Checkout, pembayaran, dan pengiriman belum aktif. Keranjang tidak
-        memesan atau mereservasi produk.
+        Checkout hanya untuk uji coba. Pembayaran dan pengiriman belum aktif.
+        Keranjang tidak memesan atau mereservasi produk.
       </DemoNote>
     </div>
   );

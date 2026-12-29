@@ -14,6 +14,7 @@ import {
   LogOut,
   Menu,
   Package,
+  ReceiptText,
   ShoppingBag,
   Tags,
   UsersRound,
@@ -124,6 +125,18 @@ function SidebarContent({
             <span>Pesanan</span>
             {active("/admin/orders") && <ChevronRight size={16} />}
           </Link>
+          <Link
+            href="/admin/checkout"
+            className={
+              active("/admin/checkout") ? "ad-nav-active" : "ad-nav-link"
+            }
+            aria-current={active("/admin/checkout") ? "page" : undefined}
+            onClick={close}
+          >
+            <ReceiptText size={18} />
+            <span>Uji Checkout</span>
+            {active("/admin/checkout") && <ChevronRight size={16} />}
+          </Link>
           {business.map(({ label, Icon }) => (
             <div
               className="ad-nav-unavailable"
@@ -176,7 +189,9 @@ export function AdminShell({
   const current =
     path === "/admin/orders"
       ? "Pesanan"
-      : (available.find((item) => item.href === path)?.label ?? "Ringkasan");
+      : path === "/admin/checkout"
+        ? "Uji Checkout"
+        : (available.find((item) => item.href === path)?.label ?? "Ringkasan");
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
   return (

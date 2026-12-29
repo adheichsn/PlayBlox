@@ -69,6 +69,7 @@ export const config = {
     "/login",
     "/register",
     "/checkout",
+    "/track",
   ],
   runtime: "nodejs",
 };

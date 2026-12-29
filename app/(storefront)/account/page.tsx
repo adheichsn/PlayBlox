@@ -14,6 +14,8 @@ import {
 import { getCustomerSession } from "@/lib/customer/session";
 import { logoutCustomer } from "@/app/customer-actions";
 import { SavedContactForm } from "@/components/customer/contact-form";
+import { checkoutHistory } from "@/app/checkout-actions";
+import { rupiah } from "@/lib/robux-preview";
 import { Breadcrumb } from "@/components/ui";
 
 export const metadata = {
@@ -50,6 +52,7 @@ export default async function Page() {
         </section>
       </div>
     );
+  const history = await checkoutHistory();
   return (
     <div className="wrap inner-page cust-account">
       <Breadcrumb items={[{ label: "Akun saya" }]} />
@@ -113,13 +116,40 @@ export default async function Page() {
           <span className="cust-auth-icon">
             <PackageSearch size={24} />
           </span>
-          <h2>Riwayat pesanan</h2>
+          <h2>Riwayat draf checkout</h2>
           <p className="muted">
-            Belum ada layanan transaksi aktif. Riwayat pesanan dan bantuan chat
-            akan tersedia pada tahap berikutnya.
+            Maksimal 30 draf terbaru milik akun ini. Belum ada transaksi
+            berbayar.
           </p>
+          {!history.ok ? (
+            <p className="cust-error-text">{history.message}</p>
+          ) : history.value.length === 0 ? (
+            <p className="muted">Belum ada draf checkout.</p>
+          ) : (
+            <div className="trial-history">
+              {history.value.map((t) => (
+                <article key={t.invoice}>
+                  <strong>{t.invoice}</strong>
+                  <small className="muted">
+                    {t.status === "expired" ? "Kedaluwarsa" : "Draf uji"} · @
+                    {t.recipient}
+                  </small>
+                  <strong>{rupiah(t.total_idr)}</strong>
+                  <small className="muted">
+                    {new Date(t.created_at).toLocaleString("id-ID", {
+                      timeZone: "Asia/Jakarta",
+                    })}{" "}
+                    WIB
+                  </small>
+                </article>
+              ))}
+            </div>
+          )}
+          <Link href="/track" className="btn secondary w-full">
+            Cek detail draf
+          </Link>
           <Link href="/checkout" className="btn primary w-full">
-            Pratinjau checkout <ArrowRight size={16} />
+            Coba checkout <ArrowRight size={16} />
           </Link>
           <Link href="/games" className="btn secondary w-full">
             Jelajahi katalog
