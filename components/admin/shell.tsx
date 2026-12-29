@@ -29,7 +29,6 @@ const content = [
   { label: "Pengumuman", Icon: Bell },
 ];
 const business = [
-  { label: "Pesanan", Icon: ShoppingBag },
   { label: "Pembayaran", Icon: WalletCards },
   { label: "Pelanggan", Icon: UsersRound },
 ];
@@ -111,7 +110,32 @@ function SidebarContent({
           ))}
         </div>
         <FutureNav title="Konten toko" items={content} />
-        <FutureNav title="Operasional" items={business} />
+        <div className="ad-nav-group">
+          <p className="ad-nav-label">Operasional</p>
+          <Link
+            href="/admin/orders"
+            className={
+              active("/admin/orders") ? "ad-nav-active" : "ad-nav-link"
+            }
+            aria-current={active("/admin/orders") ? "page" : undefined}
+            onClick={close}
+          >
+            <ShoppingBag size={18} />
+            <span>Pesanan</span>
+            {active("/admin/orders") && <ChevronRight size={16} />}
+          </Link>
+          {business.map(({ label, Icon }) => (
+            <div
+              className="ad-nav-unavailable"
+              key={label}
+              title="Belum tersedia"
+            >
+              <Icon size={18} />
+              <span>{label}</span>
+              <LockKeyhole size={13} aria-label="Belum tersedia" />
+            </div>
+          ))}
+        </div>
       </nav>
       <div className="ad-sidebar-end">
         <Link className="ad-store-link" href="/">
@@ -150,7 +174,9 @@ export function AdminShell({
 }) {
   const path = usePathname();
   const current =
-    available.find((item) => item.href === path)?.label ?? "Ringkasan";
+    path === "/admin/orders"
+      ? "Pesanan"
+      : (available.find((item) => item.href === path)?.label ?? "Ringkasan");
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
   return (

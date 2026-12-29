@@ -30,7 +30,7 @@ export async function mutateRobux(
       if (r.error)
         return fail(
           r.error.code === "22023"
-            ? "Perubahan membuat stok tidak valid."
+            ? "Perubahan membuat stok tidak valid atau di bawah reservasi aktif."
             : "Stok gagal diperbarui.",
         );
     } else if (action === "maintenance") {
@@ -129,6 +129,7 @@ export async function mutateRobux(
     } else return fail("Aksi tidak valid.");
     invalidateCatalogCache();
     revalidatePath("/admin/robux");
+    revalidatePath("/admin/orders");
     revalidatePath("/admin");
     revalidatePath("/robux");
     revalidatePath("/");

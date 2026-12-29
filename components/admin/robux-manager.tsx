@@ -339,9 +339,14 @@ export function RobuxManager(initial: RobuxAdminSnapshot) {
             <h1>Kelola Robux</h1>
             <p>Metode username, katalog paket, dan stok tercatat.</p>
           </div>
-          <Link href="/robux" className="ad-outline">
-            Lihat storefront <ArrowUpRight size={16} />
-          </Link>
+          <div className="ad-ord-actions">
+            <Link href="/admin/orders" className="ad-outline">
+              Inventory &amp; pesanan <ArrowUpRight size={16} />
+            </Link>
+            <Link href="/robux" className="ad-outline">
+              Lihat storefront <ArrowUpRight size={16} />
+            </Link>
+          </div>
         </div>
         <div className="ad-rb-notice">
           <Info size={20} />
@@ -417,7 +422,8 @@ export function RobuxManager(initial: RobuxAdminSnapshot) {
               <section className="ad-panel ad-rb-panel">
                 <h2>Penyesuaian stok</h2>
                 <p className="ad-muted">
-                  Catat penambahan atau pengurangan. Saldo tidak bisa negatif.
+                  Catat penambahan atau pengurangan. Saldo tidak boleh kurang
+                  dari reservasi simulasi aktif.
                 </p>
                 <Form action="stock" label="Catat perubahan" reset>
                   <Field label="Perubahan Robux (+ / −)">
