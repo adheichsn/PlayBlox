@@ -31,7 +31,8 @@ test("three local WebP backgrounds exist and total asset size stays under 500 Ki
 test("homepage retains API-backed catalog and handles unavailable/empty states", () => {
   assert.match(home, /await getCatalog\(\)/);
   assert.match(home, /state === "unavailable"/);
-  assert.match(home, /HomeProductRail products=\{products\} mode=\{mode\}/);
+  assert.match(home, /HomeProductRail products=\{highlights\} mode=\{mode\}/);
+  assert.match(home, /HomeProductCatalog products=\{products\} mode=\{mode\}/);
   assert.match(home, /HomeGameWorlds games=\{ordered\.slice/);
   assert.match(home, /Promotions slides=\{banners\}/);
   assert.match(widgets, /Belum ada produk/);
@@ -44,4 +45,27 @@ test("interactive cards retain existing product commerce and accessible movement
   assert.match(widgets, /aria-label="Game berikutnya"/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /max-width: 600px/);
+});
+
+test("wallpaper is reserved for hero, contained Robux banner and featured product section", () => {
+  const gameSection = home.match(
+    /<section className="wrap world-content world-games"[\s\S]*?<\/section>/,
+  )?.[0];
+  assert.ok(gameSection);
+  assert.doesNotMatch(gameSection, /<Scene|world-band/);
+  assert.match(home, /className="world-band world-hero"/);
+  assert.match(home, /className="world-band world-robux-banner"/);
+  assert.match(home, /className="world-band world-products"/);
+  assert.match(css, /world-products:not\(:has\(\.world-rail-shell\)\)/);
+});
+
+test("adaptive games and fully dynamic catalogue filters preserve published data", () => {
+  assert.match(widgets, /games.length <= 4 \? 1 : 2/);
+  assert.match(widgets, /const PAGE_SIZE = 12/);
+  assert.match(widgets, /const shown = list.slice\(0, limit\)/);
+  assert.match(widgets, /setLimit\(v => v \+ PAGE_SIZE\)/);
+  assert.match(widgets, /categorySlug === categoryFilter/);
+  assert.match(widgets, /p.game === gameFilter/);
+  assert.match(home, /products.filter\(\(p\) => p.featured\)/);
+  assert.match(home, /methods.slice\(0, 3\)/);
 });

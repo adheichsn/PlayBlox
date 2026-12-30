@@ -10,9 +10,15 @@ import {
   PackageCheck,
   Gift,
   UserRound,
+  ShieldCheck,
+  BookOpen,
 } from "lucide-react";
 import { Promotions } from "@/components/promotions";
-import { HomeGameWorlds, HomeProductRail } from "@/components/home-worlds";
+import {
+  HomeGameWorlds,
+  HomeProductRail,
+  HomeProductCatalog,
+} from "@/components/home-worlds";
 import { SectionHeading, FAQ } from "@/components/ui";
 import { getCatalog } from "@/lib/server/catalog";
 import { CatalogStatus } from "@/components/catalog-status";
@@ -40,6 +46,10 @@ export default async function Home() {
       (a.featuredRank ?? Number.MAX_SAFE_INTEGER) -
       (b.featuredRank ?? Number.MAX_SAFE_INTEGER),
   );
+  const featured = products.filter((p) => p.featured);
+  const highlights = (
+    featured.length ? featured : products.length >= 6 ? products : []
+  ).slice(0, 10);
   const empty =
     !games.length && !products.length && !methods.length && !categories.length;
   return (
@@ -51,10 +61,6 @@ export default async function Home() {
         <Scene src="/art/sections/hero.webp" priority />
         <div className="wrap world-hero-inner">
           <div className="world-hero-copy">
-            <div className="world-brand-line">
-              <span aria-hidden="true" />
-              <span>PLAYBLOX</span>
-            </div>
             <h1 id="world-hero-title">
               Level up duniamu
               <br />
@@ -156,41 +162,70 @@ export default async function Home() {
             </section>
           )}
 
-          {methods.length > 0 && (
-            <section className="wrap world-content" aria-label="Metode Robux">
-              <SectionHeading title="Pilih metode top up" />
-              <div className="world-methods">
-                {methods.map((m) => {
-                  const Icon = m.recipientType === "voucher" ? Gift : UserRound;
-                  return (
-                    <Link
-                      className="method-mini"
-                      key={m.code}
-                      href={"/robux?method=" + m.code}
-                    >
-                      <span className="method-icon">
-                        <Icon size={22} />
-                      </span>
-                      <div>
-                        <h3>{m.name}</h3>
-                        <p>
-                          {m.slaMin !== null && m.slaMax !== null
-                            ? `${m.slaMin}–${m.slaMax} hari`
-                            : m.description}
-                        </p>
-                      </div>
-                      <ChevronRight size={16} className="muted shrink-0" />
-                    </Link>
-                  );
-                })}
+          <section
+            className="wrap world-content world-robux-wrap"
+            aria-labelledby="world-robux-title"
+          >
+            <div className="world-band world-robux-banner">
+              <Scene src="/art/sections/worlds.webp" />
+              <div className="world-robux-intro">
+                <h2 id="world-robux-title">Top up Robux</h2>
+                <p>
+                  {methods.length
+                    ? "Pilih metode dan nominal yang sesuai denganmu."
+                    : "Metode dan nominal akan tersedia setelah dipublikasikan."}
+                </p>
+                <Link href="/robux" className="world-primary">
+                  Lihat nominal <ArrowRight size={17} />
+                </Link>
               </div>
-            </section>
-          )}
+              {methods.length > 0 && (
+                <div className="world-methods">
+                  {methods.slice(0, 3).map((m) => {
+                    const Icon =
+                      m.recipientType === "voucher" ? Gift : UserRound;
+                    return (
+                      <Link
+                        className="world-method-card"
+                        key={m.code}
+                        href={"/robux?method=" + encodeURIComponent(m.code)}
+                      >
+                        <span className="world-method-icon">
+                          <Icon size={21} />
+                        </span>
+                        <div>
+                          <h3>{m.name}</h3>
+                          <p>
+                            {m.description ||
+                              (m.slaMin !== null && m.slaMax !== null
+                                ? `${m.slaMin}–${m.slaMax} hari`
+                                : "Lihat pilihan nominal")}
+                          </p>
+                        </div>
+                        <ChevronRight size={16} />
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section
+            className="wrap world-content world-games"
+            aria-labelledby="worlds-title"
+          >
+            <HomeGameWorlds games={ordered.slice(0, 20)} />
+          </section>
 
           {banners.length > 0 && (
-            <div className="wrap world-content">
+            <section
+              className="wrap world-content"
+              aria-label="Promo dan informasi"
+            >
+              <SectionHeading title="Promo & informasi" />
               <Promotions slides={banners} />
-            </div>
+            </section>
           )}
 
           <section
@@ -202,26 +237,72 @@ export default async function Home() {
               <div className="world-heading">
                 <div>
                   <h2 id="world-products-title">Gamepass & item pilihan</h2>
-                  <p>Temukan produk untuk petualangan berikutnya.</p>
+                  <p>
+                    {highlights.length
+                      ? "Temukan pilihan untuk petualangan berikutnya."
+                      : products.length
+                        ? "Jelajahi seluruh produk pada katalog di bawah."
+                        : "Koleksi gamepass dan item sedang disiapkan."}
+                  </p>
                 </div>
-                <Link href="/games" className="world-outline">
+                <Link href="#world-catalog" className="world-outline">
                   Semua produk <ArrowUpRight size={16} />
                 </Link>
               </div>
-              <HomeProductRail products={products} mode={mode} />
+              {highlights.length > 0 && (
+                <HomeProductRail products={highlights} mode={mode} />
+              )}
             </div>
           </section>
+
           <section
-            className="world-band world-games"
-            aria-labelledby="worlds-title"
+            id="world-catalog"
+            className="wrap world-content"
+            aria-labelledby="world-catalog-title"
           >
-            <Scene src="/art/sections/worlds.webp" />
-            <div className="wrap world-section-inner">
-              <HomeGameWorlds games={ordered.slice(0, 20)} />
-            </div>
+            <HomeProductCatalog products={products} mode={mode} />
           </section>
         </>
       )}
+      <section className="wrap world-content" aria-label="Panduan belanja">
+        <SectionHeading
+          title="Panduan belanja"
+          href="/help#panduan"
+          label="Lihat panduan"
+        />
+        <div className="world-guides">
+          <Link href="/help#panduan" className="world-guide">
+            <span className="world-service-icon">
+              <BookOpen size={24} />
+            </span>
+            <div>
+              <h3>Cara berbelanja</h3>
+              <p>Pahami langkah pemesanan Robux dan gamepass.</p>
+            </div>
+            <ArrowUpRight size={18} />
+          </Link>
+          <Link href="/track" className="world-guide">
+            <span className="world-service-icon">
+              <PackageCheck size={24} />
+            </span>
+            <div>
+              <h3>Lacak pesanan</h3>
+              <p>Cek status melalui nomor pesanan dan kunci pelacakan.</p>
+            </div>
+            <ArrowUpRight size={18} />
+          </Link>
+          <Link href="/help#privasi" className="world-guide">
+            <span className="world-service-icon">
+              <ShieldCheck size={24} />
+            </span>
+            <div>
+              <h3>Jaga keamanan akun</h3>
+              <p>Jangan bagikan password, cookie, atau OTP Roblox.</p>
+            </div>
+            <ArrowUpRight size={18} />
+          </Link>
+        </div>
+      </section>
       <div className="wrap world-content world-faq">
         <section aria-label="Pertanyaan umum">
           <SectionHeading title="Pertanyaan umum" />
