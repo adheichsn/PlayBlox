@@ -1,6 +1,6 @@
 {
   "name": "playblox",
-  "version": "1.4.0-alpha.2",
+  "version": "1.4.0-alpha.3",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
@@ -24,7 +24,8 @@
     "test:customer": "node --test tests/customer-foundation.test.mjs tests/customer-input.test.mjs",
     "test:checkout": "node --test tests/checkout-trial.test.mjs",
     "test:payment": "node --test tests/payment-sandbox.test.mjs",
-    "test:world-home": "node --test tests/world-home.test.cjs"
+    "test:world-home": "node --test tests/world-home.test.cjs",
+    "test:storefront-chrome": "node --test tests/storefront-chrome.test.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

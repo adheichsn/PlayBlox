@@ -77,7 +77,7 @@ export function AddCatalogCart({
         .lines.find((entry) => lineKey(entry) === lineKey(intent));
       const quantity = intent.quantity + (existing?.quantity ?? 0);
       if (quantity > MAX_CART_QUANTITY) {
-        notify("Jumlah maksimal", "Maksimal 99 unit per produk.");
+        notify("Jumlah maksimal", "Maksimal 99 unit per produk.", "warning");
         return;
       }
       const q = await validateCart(
@@ -91,6 +91,7 @@ export function AddCatalogCart({
           line?.status === "unavailable"
             ? line.reason
             : "Produk atau nominal sudah tidak tersedia.",
+          "warning",
         );
         return;
       }
@@ -98,6 +99,7 @@ export function AddCatalogCart({
         notify(
           "Keranjang penuh",
           "Maksimal 30 produk berbeda atau 99 unit per produk.",
+          "warning",
         );
         return;
       }
@@ -106,12 +108,13 @@ export function AddCatalogCart({
         line.priceChanged
           ? "Periksa perubahan harga di keranjang."
           : name + " ada di keranjangmu.",
+        line.priceChanged ? "info" : "success",
       );
       setAdded(true);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setAdded(false), 1500);
     } catch {
-      notify("Belum bisa menambahkan", "Validasi harga gagal. Coba lagi.");
+      notify("Belum bisa menambahkan", "Validasi harga gagal. Coba lagi.", "error");
     } finally {
       busy.current = false;
       setPending(false);

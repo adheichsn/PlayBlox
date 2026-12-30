@@ -49,7 +49,7 @@ test("interactive cards retain existing product commerce and accessible movement
 
 test("wallpaper is reserved for hero, contained Robux banner and featured product section", () => {
   const gameSection = home.match(
-    /<section className="wrap world-content world-games"[\s\S]*?<\/section>/,
+    /<section\s+className="wrap world-content world-games"[\s\S]*?<\/section>/,
   )?.[0];
   assert.ok(gameSection);
   assert.doesNotMatch(gameSection, /<Scene|world-band/);
@@ -63,9 +63,9 @@ test("adaptive games and fully dynamic catalogue filters preserve published data
   assert.match(widgets, /games.length <= 4 \? 1 : 2/);
   assert.match(widgets, /const PAGE_SIZE = 12/);
   assert.match(widgets, /const shown = list.slice\(0, limit\)/);
-  assert.match(widgets, /setLimit\(v => v \+ PAGE_SIZE\)/);
+  assert.match(widgets, /setLimit\(\(?v\)?\s*=>\s*v \+ PAGE_SIZE\)/);
   assert.match(widgets, /categorySlug === categoryFilter/);
   assert.match(widgets, /p.game === gameFilter/);
-  assert.match(home, /products.filter\(\(p\) => p.featured\)/);
+  assert.match(home, /products.filter\(\(?p\)?\s*=>\s*p.featured\)/);
   assert.match(home, /methods.slice\(0, 3\)/);
 });

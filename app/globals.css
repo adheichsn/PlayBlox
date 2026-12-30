@@ -9,6 +9,7 @@
 @import "./styles/rotation.css";
 @import "./styles/customer.css";
 @import "./styles/world-home.css";
+@import "./styles/storefront-chrome.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {

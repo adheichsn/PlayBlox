@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
-import { CheckCircle2, X } from "lucide-react";
+import { CheckCircle2, CircleAlert, Info, X } from "lucide-react";
 import { money } from "@/lib/catalog";
 
 export const motionEase = "cubic-bezier(.22,1,.36,1)";
@@ -131,47 +131,79 @@ export function AnimatedPrice({ value }: { value: number }) {
   );
 }
 
-type ToastDetail = { title: string; description: string };
-export function notify(title: string, description: string) {
+type ToastTone = "success" | "warning" | "error" | "info";
+type ToastDetail = { title: string; description: string; tone?: ToastTone };
+export function notify(
+  title: string,
+  description: string,
+  tone: ToastTone = "success",
+) {
   window.dispatchEvent(
     new CustomEvent<ToastDetail>("playblox:toast", {
-      detail: { title, description },
+      detail: { title, description, tone },
     }),
   );
 }
 export function ToastHost() {
   const [toast, setToast] = useState<ToastDetail | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [hover, setHover] = useState(false);
+  const [focus, setFocus] = useState(false);
   useEffect(() => {
     const handler = (event: Event) => {
       setToast((event as CustomEvent<ToastDetail>).detail);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setToast(null), 3500);
     };
     window.addEventListener("playblox:toast", handler);
-    return () => {
-      window.removeEventListener("playblox:toast", handler);
-      if (timer.current) clearTimeout(timer.current);
-    };
+    return () => window.removeEventListener("playblox:toast", handler);
   }, []);
+  useEffect(() => {
+    if (!toast || hover || focus) return;
+    const timer = window.setTimeout(() => setToast(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [toast, hover, focus]);
+  const Icon =
+    toast?.tone === "error" || toast?.tone === "warning"
+      ? CircleAlert
+      : toast?.tone === "info"
+        ? Info
+        : CheckCircle2;
   return (
-    <div
-      className="toast-host"
-      role="status"
-      aria-live="polite"
-      aria-atomic="true"
-    >
+    <div className="toast-host">
+      {/* Keep the live region mounted so subsequent messages are announced. */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {toast && toast.title + ". " + toast.description}
+      </div>
       {toast && (
-        <div className="motion-toast">
-          <CheckCircle2 size={22} />
-          <div>
+        <div
+          className="motion-toast pb-toast"
+          data-tone={toast.tone || "success"}
+          onMouseEnter={() => setHover(true)}
+          onMouseLeave={() => setHover(false)}
+          onFocusCapture={() => setFocus(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              setFocus(false);
+          }}
+        >
+          <span className="pb-toast-icon">
+            <Icon size={21} aria-hidden="true" />
+          </span>
+          <div className="pb-toast-copy">
             <strong>{toast.title}</strong>
             <p>{toast.description}</p>
           </div>
           <button
             className="icon-btn"
             aria-label="Tutup notifikasi"
-            onClick={() => setToast(null)}
+            onClick={() => {
+              setToast(null);
+              setHover(false);
+              setFocus(false);
+            }}
           >
             <X size={17} />
           </button>
