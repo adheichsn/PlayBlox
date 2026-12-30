@@ -157,3 +157,33 @@ test("shared storefront shell preserves homepage and a single chrome; native dia
   assert.match(read("app/(storefront)/page.tsx"), /world-band world-products/);
   assert.match(read("app/(storefront)/search/page.tsx"), /SEARCH_PAGE_SIZE/);
 });
+
+test("unified header shares its theme surface and has no horizontal row divider", () => {
+  const css = fs.readFileSync(
+    path.join(root, "app/styles/storefront-chrome.css"),
+    "utf8",
+  );
+  const sheet = require("postcss").parse(css);
+  const rule = (selector) =>
+    sheet.nodes.find(
+      (node) => node.type === "rule" && node.selector === selector,
+    );
+  const value = (selector, property) =>
+    rule(selector)?.nodes.find(
+      (node) => node.type === "decl" && node.prop === property,
+    )?.value;
+  assert.equal(
+    value(".storefront-shell .pb-header", "background"),
+    "var(--surface)",
+  );
+  assert.equal(value(".pb-header .header-sub", "background"), "var(--surface)");
+  assert.equal(value(".storefront-shell .pb-header", "border"), "0");
+  assert.equal(value(".pb-header .header-sub", "border"), "0");
+  assert.equal(value(".pb-header .announce", "border"), "0");
+  assert.doesNotMatch(css, /--pb-chrome-navy\b/);
+  assert.equal(
+    value(".pb-header .sub-inner > nav > a::after", "transform"),
+    "scaleX(0)",
+  );
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});

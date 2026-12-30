@@ -1,6 +1,6 @@
 {
   "name": "playblox",
-  "version": "1.4.0-alpha.3",
+  "version": "1.4.0-alpha.4",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
