@@ -8,6 +8,7 @@
 @import "./styles/motion.css";
 @import "./styles/rotation.css";
 @import "./styles/customer.css";
+@import "./styles/world-home.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
