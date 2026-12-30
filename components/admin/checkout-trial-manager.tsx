@@ -14,6 +14,7 @@ import {
   ownerPurgeTrials,
 } from "@/app/checkout-actions";
 import type { OwnerTrials, TrialResult } from "@/lib/checkout-trial";
+import { paymentLabels } from "@/lib/payment-sandbox";
 import { rupiah } from "@/lib/robux-preview";
 export function CheckoutTrialManager({
   initial,
@@ -203,6 +204,9 @@ export function CheckoutTrialManager({
                 </div>
                 <div>
                   <strong>{rupiah(t.total_idr)}</strong>
+                  {t.payment && (
+                    <p>Pembayaran uji: {paymentLabels[t.payment.status]}</p>
+                  )}
                   {t.lines.map((l) => (
                     <p key={l.key}>
                       {l.name} × {l.quantity}
@@ -232,7 +236,7 @@ export function CheckoutTrialManager({
               onChange={(e) => setConfirmPurge(e.target.checked)}
               disabled={busy}
             />{" "}
-            Hapus permanen draf kedaluwarsa
+            Hapus permanen draf kedaluwarsa (termasuk event uji terkait)
           </label>
           <button
             className="ad-outline"

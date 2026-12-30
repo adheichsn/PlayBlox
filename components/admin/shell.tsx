@@ -29,10 +29,7 @@ const content = [
   { label: "Banner", Icon: Images },
   { label: "Pengumuman", Icon: Bell },
 ];
-const business = [
-  { label: "Pembayaran", Icon: WalletCards },
-  { label: "Pelanggan", Icon: UsersRound },
-];
+const business = [{ label: "Pelanggan", Icon: UsersRound }];
 
 function FutureNav({ title, items }: { title: string; items: typeof content }) {
   return (
@@ -137,6 +134,18 @@ function SidebarContent({
             <span>Uji Checkout</span>
             {active("/admin/checkout") && <ChevronRight size={16} />}
           </Link>
+          <Link
+            href="/admin/payments"
+            className={
+              active("/admin/payments") ? "ad-nav-active" : "ad-nav-link"
+            }
+            aria-current={active("/admin/payments") ? "page" : undefined}
+            onClick={close}
+          >
+            <WalletCards size={18} />
+            <span>Pembayaran Uji</span>
+            {active("/admin/payments") && <ChevronRight size={16} />}
+          </Link>
           {business.map(({ label, Icon }) => (
             <div
               className="ad-nav-unavailable"
@@ -191,7 +200,10 @@ export function AdminShell({
       ? "Pesanan"
       : path === "/admin/checkout"
         ? "Uji Checkout"
-        : (available.find((item) => item.href === path)?.label ?? "Ringkasan");
+        : path === "/admin/payments"
+          ? "Pembayaran Uji"
+          : (available.find((item) => item.href === path)?.label ??
+            "Ringkasan");
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
   return (

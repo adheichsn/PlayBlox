@@ -469,3 +469,55 @@
     position: static;
   }
 }
+
+/* Internal payment sandbox uses the storefront's existing light/dark tokens. */
+.pbx-sandbox {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  min-width: 0;
+}
+.pbx-payment-method {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pbx-payment-method > div,
+.pbx-reference {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.pbx-reference code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.pbx-pay-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 650;
+  font-size: 12px;
+  background: var(--soft);
+  color: var(--link);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.pbx-pay-status.paid_test {
+  color: var(--success);
+  background: var(--subtle);
+}
+.pbx-pay-status.failed_test {
+  color: var(--error);
+  background: var(--subtle);
+}
+.pbx-pay-status.expired,
+.pbx-pay-status.cancelled_test {
+  color: var(--muted);
+  background: var(--subtle);
+}

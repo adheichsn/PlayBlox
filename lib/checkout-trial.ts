@@ -1,3 +1,4 @@
+import type { SandboxPayment } from "./payment-sandbox";
 import { parseCart, type CartIntent } from "./catalog-cart";
 import { parseCheckoutContact } from "./customer/input";
 export const validKey = (v: unknown): v is string =>
@@ -26,6 +27,7 @@ export type Trial = Omit<TrialQuote, "price_changed"> & {
   created_at: string;
   expires_at: string;
   status: "draft" | "expired";
+  payment?: SandboxPayment | null;
   whatsapp?: string;
   email?: string | null;
 };

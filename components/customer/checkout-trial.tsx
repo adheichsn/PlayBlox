@@ -26,6 +26,7 @@ import {
   type TrialQuote,
 } from "@/lib/checkout-trial";
 import { parseCheckoutContact } from "@/lib/customer/input";
+import { PaymentSandbox } from "./payment-sandbox";
 import { rupiah } from "@/lib/robux-preview";
 
 export function TrialCopy({ value, label }: { value: string; label: string }) {
@@ -80,9 +81,11 @@ function Lines({ quote }: { quote: Pick<TrialQuote, "lines" | "total_idr"> }) {
 export function TrialCard({
   trial,
   trackingKey,
+  accessKey,
 }: {
   trial: Trial;
   trackingKey?: string;
+  accessKey?: string;
 }) {
   return (
     <section className="panel cust-panel">
@@ -104,8 +107,9 @@ export function TrialCard({
       <div className="cust-notice">
         <Info size={19} />
         <div>
-          Bukan tagihan. Tidak ada pembayaran, reservasi stok, maupun
-          pengiriman. Draf dapat dibersihkan setelah 24 jam.
+          Bukan tagihan. Pembayaran hanya simulasi internal; tidak ada uang
+          asli, reservasi stok atau pengiriman. Draf dapat dibersihkan setelah
+          24 jam.
         </div>
       </div>
       <div>
@@ -139,6 +143,11 @@ export function TrialCard({
         </span>
       </div>
       <Lines quote={trial} />
+      <PaymentSandbox
+        key={trial.invoice}
+        trial={trial}
+        accessKey={accessKey ?? trackingKey ?? ""}
+      />
       <Link href="/track" className="btn secondary">
         Cek draf <ArrowRight size={16} />
       </Link>
@@ -501,8 +510,8 @@ function TrialForm({
         <div className="cust-notice">
           <Info size={19} />
           <span>
-            Preview saja. Tidak ada QRIS, pemotongan stok atau proses
-            pengiriman.
+            Preview saja. QRIS hanya simulasi internal, tanpa pembayaran asli,
+            pemotongan stok atau pengiriman.
           </span>
         </div>
       </aside>
@@ -597,7 +606,7 @@ export function TrialTracking({ account }: { account: boolean }) {
         </form>
       </section>
       {trial ? (
-        <TrialCard trial={trial} />
+        <TrialCard trial={trial} accessKey={key.trim()} />
       ) : (
         <section className="panel cust-panel">
           <span className="cust-auth-icon">

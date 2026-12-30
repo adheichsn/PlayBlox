@@ -15,6 +15,7 @@ import { getCustomerSession } from "@/lib/customer/session";
 import { logoutCustomer } from "@/app/customer-actions";
 import { SavedContactForm } from "@/components/customer/contact-form";
 import { checkoutHistory } from "@/app/checkout-actions";
+import { paymentLabels } from "@/lib/payment-sandbox";
 import { rupiah } from "@/lib/robux-preview";
 import { Breadcrumb } from "@/components/ui";
 
@@ -135,6 +136,7 @@ export default async function Page() {
                     {t.recipient}
                   </small>
                   <strong>{rupiah(t.total_idr)}</strong>
+                  {t.payment && <small className="muted">Pembayaran uji: {paymentLabels[t.payment.status]}</small>}
                   <small className="muted">
                     {new Date(t.created_at).toLocaleString("id-ID", {
                       timeZone: "Asia/Jakarta",

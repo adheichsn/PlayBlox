@@ -54,7 +54,7 @@ export default function Page() {
           items={[
             {
               q: "Apakah transaksi asli sudah aktif?",
-              a: "Belum. Pembayaran dan pengiriman masih dalam tahap persiapan.",
+              a: "Belum. Pembayaran dan pengiriman asli masih dalam tahap persiapan. Uji pembayaran internal tidak menerima uang.",
             },
             {
               q: "Apakah harus memberikan password Roblox?",
@@ -85,8 +85,9 @@ export default function Page() {
           {demo
             ? "Harga dan produk merupakan ilustrasi. "
             : "Produk dan harga ditampilkan dari katalog publik. "}
-          Tidak ada pembayaran, pengiriman, refund, atau penjualan nyata.
-          Ketentuan produksi akan disusun sebelum peluncuran.
+          Pembayaran hanya simulasi internal. Tidak ada pembayaran, pengiriman,
+          refund, atau penjualan nyata. Ketentuan produksi akan disusun sebelum
+          peluncuran.
         </p>
       </section>
     </div>

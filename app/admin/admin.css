@@ -3320,3 +3320,88 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* V1.3D.5A - internal sandbox. */
+.ad-payment-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+}
+.ad-payment-link {
+  justify-self: start;
+}
+.ad-payment-list {
+  display: grid;
+  gap: 10px;
+}
+.ad-payment-list article {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--ad-border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ad-payment-list article > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.ad-payment-list strong {
+  font-size: 13px;
+}
+.ad-pay-status {
+  width: fit-content;
+  color: var(--ad-blue);
+  background: var(--ad-soft);
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.ad-pay-status.paid_test {
+  color: var(--ad-success);
+  background: var(--ad-success-bg);
+}
+.ad-pay-status.failed_test {
+  color: var(--ad-danger);
+  background: var(--ad-danger-bg);
+}
+.ad-pay-status.expired,
+.ad-pay-status.cancelled_test {
+  color: var(--ad-sub);
+}
+.ad-payment-filter {
+  display: grid;
+  gap: 5px;
+  color: var(--ad-sub);
+  font-size: 12px;
+}
+.ad-payment-filter select {
+  min-height: 40px;
+  border: 1px solid var(--ad-border);
+  border-radius: 9px;
+  padding: 8px 12px;
+  background: var(--ad-panel);
+  color: var(--ad-fg);
+  font-size: 14px;
+}
+.ad-payment-editor {
+  border: 1px solid var(--ad-border);
+  background: var(--ad-soft);
+  padding: 16px;
+  border-radius: 12px;
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .ad-payment-list article {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .ad-payment-list article > button {
+    justify-self: start;
+  }
+}

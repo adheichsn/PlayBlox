@@ -174,3 +174,25 @@ export async function ownerPurgeTrials(): Promise<TrialResult<number>> {
     return failure("Pembersihan belum berhasil.");
   }
 }
+
+export async function startPaymentSandbox(
+  invoice: unknown,
+  key: unknown,
+): Promise<TrialResult<import("@/lib/payment-sandbox").SandboxPayment>> {
+  if (!validInvoice(invoice) || !(key === "" || validKey(key)))
+    return failure("Periksa akses invoice.");
+  try {
+    const { client } = await checkoutClient();
+    const { data, error } = await client.rpc("playblox_payment_sandbox_start", {
+      p_invoice: invoice,
+      p_key: key || null,
+    });
+    if (error || !data)
+      return failure(
+        "Pembayaran uji tidak dapat dibuat. Pastikan draf aktif dan sesi uji belum ditutup.",
+      );
+    return success(data as import("@/lib/payment-sandbox").SandboxPayment);
+  } catch {
+    return failure("Sandbox belum dapat diakses.");
+  }
+}
